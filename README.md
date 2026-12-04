@@ -96,7 +96,7 @@ Tester dùng contribution Notifications trong Debug: Status, Request permission,
 | [Runtime](Runtime/README.md) | Dev game: lifetime, kết quả, ownership và giới hạn OS |
 | [Editor](Editor/README.md) | Dev authoring: Apply, đổi tên, setup, validation |
 | [Tests](Tests/README.md) | Người kiểm: batchmode cô lập và bảng phủ test |
-| [Generator~](Generator~/README.md) | Người bảo trì: build DLL và diagnostic NTF100 |
+| [Generator~](https://github.com/riseongamestudio/Notifications/blob/v1.0.0/Generator~/README.md) | Người bảo trì: build DLL và diagnostic NTF100 |
 
 ## Lịch sử thay đổi
 
