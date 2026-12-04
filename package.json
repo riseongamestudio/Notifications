@@ -9,11 +9,11 @@
     "name": "RiseOn"
   },
   "dependencies": {
-    "com.riseon.bootstrapper": "file:D:/Unity/Projects/Bootstrapper",
-    "com.riseon.debug": "file:D:/Unity/Projects/Debug",
-    "com.riseon.propositions": "2.0.2",
-    "com.riseon.utils": "4.0.2",
-    "com.riseon.serializables": "2.0.2",
+    "com.riseon.bootstrapper": "1.0.0",
+    "com.riseon.debug": "1.0.0",
+    "com.riseon.propositions": "2.1.0",
+    "com.riseon.utils": "4.1.0",
+    "com.riseon.serializables": "2.2.0",
     "com.unity.mobile.notifications": "2.5.0"
   },
   "repository": {

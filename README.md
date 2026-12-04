@@ -19,23 +19,23 @@ Dev game dùng pack để khai lịch nhắc cục bộ và lưu deadline theo s
 | Unity 6000.3 | Unity Hub | Android/iOS Player và Editor |
 | Odin Inspector | Cài từ Asset Store | Authoring và chuẩn gate assembly RiseOn |
 | Unity Mobile Notifications 2.5.0 | UPM theo package.json | Native scheduling, quyền, channel, icon, reboot |
-| Bootstrapper | Dependency local tạm theo package.json | Một NotificationSdk.Boot |
-| Debug | Dependency local tạm theo package.json | Commands non-Final và contract build |
-| Propositions 2.0.2 | Registry RiseOn theo package.json | Điều kiện rule runtime |
-| Utils 4.0.2 | Registry RiseOn theo package.json | Settings controls và CodeRename |
-| Serializables 2.0.2 | Registry RiseOn theo package.json | Authoring Propositions |
+| Bootstrapper 1.0.0 | Registry RiseOn theo package.json | Một NotificationSdk.Boot |
+| Debug 1.0.0 | Registry RiseOn theo package.json | Commands non-Final và contract build |
+| Propositions 2.1.0 | Registry RiseOn theo package.json | Điều kiện rule runtime |
+| Utils 4.1.0 | Registry RiseOn theo package.json | Settings controls và CodeRename |
+| Serializables 2.2.0 | Registry RiseOn theo package.json | Authoring Propositions |
 
-Người tích hợp bản phát triển cần các dependency local Bootstrapper và Debug tại đường dẫn package.json. Debug hiện còn cần bản local Propositions/Serializables đang phát triển; đặt override trực tiếp ở manifest project nếu dùng checkout đó. Người phát hành phải thay dependency local bằng revision registry đã nghiệm thu; bản này chưa được phát hành hay xác nhận delivery trên thiết bị.
+Dev cài các dependency từ registry theo package.json. Kiểm compile không thay cho nghiệm thu delivery trên thiết bị.
 
 ## Cài đặt
 
-Dev cấu hình registry cho các dependency đã phát hành:
+Dev cấu hình registry RiseOn:
 
 ```json
 {"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}]}
 ```
 
-Bản Notifications 1.0.0 đang ở Unreleased. Người phát hành chỉ dùng mục registry dưới đây sau khi dependency closure và served receipt đã được nghiệm thu; hiện dùng checkout local.
+Dev thêm Notifications 1.0.0 vào manifest sau khi cấu hình registry:
 
 <!-- riseon:self-install -->
 ```json
@@ -43,7 +43,7 @@ Bản Notifications 1.0.0 đang ở Unreleased. Người phát hành chỉ dùng
 ```
 <!-- /riseon:self-install -->
 
-Dev dùng checkout local: `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications"`. Repo Git của pack là `https://github.com/riseongamestudio/Notifications.git`; URL chỉ là đích dự kiến, chưa có repo remote được tạo trong lượt triển khai. Người phát hành làm theo [CONTRIBUTING](CONTRIBUTING.md) trước khi dùng registry/version của Notifications.
+Dev dùng checkout local: `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications"`. Repo Git của pack là `https://github.com/riseongamestudio/Notifications.git`. Người phát hành làm theo [CONTRIBUTING](https://github.com/riseongamestudio/Notifications/blob/v1.0.0/CONTRIBUTING.md) trước khi dùng registry/version của Notifications.
 
 ## Tổng quan
 

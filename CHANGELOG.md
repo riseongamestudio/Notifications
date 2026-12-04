@@ -4,6 +4,12 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
+### Phát hành
+
+- Dev cài Bootstrapper 1.0.0, Debug 1.0.0, Propositions 2.1.0, Serializables 2.2.0 và Utils 4.1.0 từ registry; không còn dependency file: tạm.
+
 ### Added
 - Thêm typed notification catalog, Apply/Preview/Refactor/Revert và đổi tên theo symbol.
 - Thêm rules Propositions, SDK reminders/preferences lưu bền, Boot và lifecycle chỉ giao OS khi ra nền.
