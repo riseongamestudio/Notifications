@@ -1,0 +1,16 @@
+{
+  "name": "RiseOn.Notifications.PlayTests",
+  "rootNamespace": "RiseOn.Notifications.PlayTests",
+  "references": [
+    "RiseOn.Notifications",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Bootstrapper.Testing"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

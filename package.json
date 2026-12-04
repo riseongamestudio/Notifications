@@ -1,0 +1,23 @@
+{
+  "name": "com.riseon.notifications",
+  "version": "1.0.0",
+  "displayName": "RiseOn Notifications",
+  "description": "Persistent local notification reminders for Unity",
+  "unity": "6000.3",
+  "documentationUrl": "https://github.com/riseongamestudio/Notifications/blob/v1.0.0/README.md",
+  "author": {
+    "name": "RiseOn"
+  },
+  "dependencies": {
+    "com.riseon.bootstrapper": "file:D:/Unity/Projects/Bootstrapper",
+    "com.riseon.debug": "file:D:/Unity/Projects/Debug",
+    "com.riseon.propositions": "2.0.2",
+    "com.riseon.utils": "4.0.2",
+    "com.riseon.serializables": "2.0.2",
+    "com.unity.mobile.notifications": "2.5.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Notifications.git"
+  }
+}

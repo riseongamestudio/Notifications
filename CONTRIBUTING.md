@@ -1,0 +1,13 @@
+# Đóng góp
+
+Tác giả và reviewer đọc [luật RiseOn](https://github.com/riseongamestudio/upm/blob/b403a171a08137b804938f6272df4b8001dfdf5f/CONTRIBUTING.md), [code](https://github.com/riseongamestudio/upm/blob/b403a171a08137b804938f6272df4b8001dfdf5f/docs/standards/code.md), [Editor UI](https://github.com/riseongamestudio/upm/blob/b403a171a08137b804938f6272df4b8001dfdf5f/docs/standards/editor-ui.md), [documentation](https://github.com/riseongamestudio/upm/blob/b403a171a08137b804938f6272df4b8001dfdf5f/docs/standards/documentation.md) và [release](https://github.com/riseongamestudio/upm/blob/b403a171a08137b804938f6272df4b8001dfdf5f/docs/standards/release.md).
+
+Tác giả giữ .cs BOM + CRLF, không newline cuối; comment American English, fields lowerCamelCase, const PascalCase. Mọi asmdef gate ODIN_INSPECTOR trừ Requirements độc lập. Runtime không reflection; public chỉ dành cho gameplay API/content extension/Boot và immutable snapshots. Tests/batch entry và Roslyn entry public vì runner/tool gọi.
+
+Người bảo trì build DLL bằng tools/build-generator.ps1 với .NET SDK 8.0.408, commit lock/source/DLL cùng nhau. Formatter shared trong Editor/Authoring/NotificationCode.cs được csproj Roslyn link trực tiếp. Không sửa DLL bằng tay. Người kiểm chạy [Tests](Tests/README.md) trong bản chép batchmode, timeout hữu hạn; giữ XML/log ngoài package. Khi không Odin, chỉ các Requirements được phép báo needs Odin, không có compile cascade.
+
+Reviewer kiểm catch ở từng boundary: mutation/persistence trả Failed; condition lỗi giữ exception + rule; lifecycle capture lỗi chặn cleanup; handler lỗi giữ occurrence/stack rồi tiếp tục các handler khác, commit lỗi không giả thành công. Không thêm fallback state/content/permission, timeout-success, alias hoặc API schedule tức thì. `Opened` không có transaction chung với callback của game; docs phải giữ biên crash/replay rõ ràng.
+
+Người chuẩn bị phát hành phải thay các dependency file: tạm bằng exact registry versions có thật, kiểm closure --network, chạy lint worktree rồi ref HEAD và build/device checks. Cấu hình hiện tại cố ý bị validator chung E_DEP_VERSION chặn phát hành vì Bootstrapper/Debug còn local; không whitelist hay tắt lint để che blocker ấy. Không tăng version/tag cho tới khi đã nghiệm thu.
+
+Sorting order chung: 0–9999 UI game, 10000–19999 scene cover (mặc định Scene 15000), 20000–29999 Debug, 30000–32767 mô phỏng native/OS. Notifications không vẽ overlay/canvas của riêng mình; không sở hữu sortingOrder và không kiểm range của pack khác.

@@ -1,0 +1,20 @@
+{
+  "name": "RiseOn.Notifications.Editor",
+  "rootNamespace": "RiseOn.Notifications.Editor",
+  "references": [
+    "RiseOn.Notifications",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Utils.Editor",
+    "RiseOn.Propositions",
+    "RiseOn.Serializables",
+    "Unity.Notifications",
+    "Unity.Notifications.Android",
+    "Unity.Notifications.iOS"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

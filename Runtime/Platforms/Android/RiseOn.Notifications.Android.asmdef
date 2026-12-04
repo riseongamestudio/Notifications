@@ -1,0 +1,15 @@
+{
+  "name": "RiseOn.Notifications.Android",
+  "rootNamespace": "RiseOn.Notifications.Android",
+  "references": [
+    "RiseOn.Notifications",
+    "Unity.Notifications.Android"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "includePlatforms": [
+    "Editor",
+    "Android"
+  ]
+}

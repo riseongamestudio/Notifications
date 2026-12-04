@@ -1,0 +1,22 @@
+# Lịch sử thay đổi
+
+Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
+
+## [Unreleased]
+
+### Added
+- Thêm typed notification catalog, Apply/Preview/Refactor/Revert và đổi tên theo symbol.
+- Thêm rules Propositions, SDK reminders/preferences lưu bền, Boot và lifecycle chỉ giao OS khi ra nền.
+- Thêm sticky Opened FIFO/dedup, native permission/channel/icon adapters, Editor simulation và Debug contribution non-Final.
+- Thêm validator, Roslyn NTF100 và bộ kiểm batchmode cô lập.
+- Làm mới zone cho mỗi plan lịch mới, giữ nguyên instant của desired đã lưu qua restart/đổi zone.
+
+### Fixed
+- Chặn Apply khi assembly game thiếu reference runtime, kể cả reference GUID; giữ nguyên output đã Apply khi validation lỗi.
+- Thu hẹp NotificationDefinition về internal, loại truy vấn MethodInfo trong diagnostic runtime và chuyển helper local sang static.
+- Hiển thị đủ snapshot trong Play inspection; nhóm minimum session và thụt timing fields trong Schedule.
+- Undo/Redo native setup đồng bộ cache của Unity Mobile Notifications với file settings.
+
+### Known limitations
+- Dependency Bootstrapper/Debug còn dùng checkout local trong giai đoạn phát triển.
+- Crash giữa callback và commit open có thể replay; delivery thiết bị cần nghiệm thu riêng.

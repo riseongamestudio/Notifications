@@ -1,0 +1,13 @@
+{
+  "name": "RiseOn.Notifications",
+  "rootNamespace": "RiseOn.Notifications",
+  "references": [
+    "RiseOn.Bootstrapper",
+    "RiseOn.Propositions",
+    "RiseOn.Serializables",
+    "RiseOn.Utils"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ]
+}

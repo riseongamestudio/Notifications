@@ -1,0 +1,15 @@
+{
+  "name": "RiseOn.Notifications.IOS",
+  "rootNamespace": "RiseOn.Notifications.IOS",
+  "references": [
+    "RiseOn.Notifications",
+    "Unity.Notifications.iOS"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "includePlatforms": [
+    "Editor",
+    "iOS"
+  ]
+}
