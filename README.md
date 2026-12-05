@@ -20,11 +20,11 @@ Dev game dùng pack để khai lịch nhắc cục bộ và lưu deadline theo s
 | Odin Inspector | Cài từ Asset Store | Authoring và chuẩn gate assembly RiseOn |
 | UI Toolkit (`com.unity.modules.uielements` 1.0.0) | Module Unity theo package.json | Permission stand-in trong Editor |
 | Unity Mobile Notifications 2.5.0 | UPM theo package.json | Native scheduling, quyền, channel, icon, reboot |
-| Bootstrapper 1.0.0 | Registry RiseOn theo package.json | Một NotificationSdk.Boot |
-| Debug 1.0.0 | Registry RiseOn theo package.json | Commands non-Final và contract build |
+| Bootstrapper 2.0.0 | Registry RiseOn theo package.json | Một NotificationSdk.Boot |
+| Debug 2.0.0 | Registry RiseOn theo package.json | Commands non-Final và contract build |
 | Propositions 2.1.0 | Registry RiseOn theo package.json | Điều kiện rule runtime |
-| Utils 4.1.0 | Registry RiseOn theo package.json | Settings controls và CodeRename |
-| Serializables 2.2.0 | Registry RiseOn theo package.json | Authoring Propositions |
+| Utils 5.0.0 | Registry RiseOn theo package.json | Settings controls và CodeRename |
+| Serializables 2.3.1 | Registry RiseOn theo package.json | Authoring Propositions |
 
 Dev cài các dependency từ registry theo package.json. Kiểm compile không thay cho nghiệm thu delivery trên thiết bị.
 
@@ -44,7 +44,7 @@ Dev thêm Notifications vào manifest sau khi cấu hình registry, dùng phiên
 ```
 <!-- /riseon:self-install -->
 
-Dev dùng checkout local: `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications"`. Repo Git của pack là `https://github.com/riseongamestudio/Notifications.git`. Người phát hành làm theo [CONTRIBUTING](https://github.com/riseongamestudio/Notifications/blob/v1.0.0/CONTRIBUTING.md) trước khi dùng registry/version của Notifications.
+Dev dùng checkout local: `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications"`. Repo Git của pack là `https://github.com/riseongamestudio/Notifications.git`. Người phát hành làm theo [CONTRIBUTING](https://github.com/riseongamestudio/Notifications/blob/v1.1.2/CONTRIBUTING.md) trước khi dùng registry/version của Notifications.
 
 ## Tổng quan
 
@@ -97,7 +97,7 @@ Tester dùng contribution Notifications trong Debug: Status, Request permission,
 | [Runtime](Runtime/README.md) | Dev game: lifetime, kết quả, ownership và giới hạn OS |
 | [Editor](Editor/README.md) | Dev authoring: Apply, đổi tên, setup, validation |
 | [Tests](Tests/README.md) | Người kiểm: batchmode cô lập và bảng phủ test |
-| [Generator~](https://github.com/riseongamestudio/Notifications/blob/v1.0.0/Generator~/README.md) | Người bảo trì: build DLL và diagnostic NTF100 |
+| [Generator~](https://github.com/riseongamestudio/Notifications/blob/v1.1.2/Generator~/README.md) | Người bảo trì: build DLL và diagnostic NTF100 |
 
 ## Lịch sử thay đổi
 

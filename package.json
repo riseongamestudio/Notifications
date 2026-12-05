@@ -9,11 +9,11 @@
     "name": "RiseOn"
   },
   "dependencies": {
-    "com.riseon.bootstrapper": "1.0.0",
-    "com.riseon.debug": "1.0.0",
+    "com.riseon.bootstrapper": "2.0.0",
+    "com.riseon.debug": "2.0.0",
     "com.riseon.propositions": "2.1.0",
-    "com.riseon.utils": "4.1.0",
-    "com.riseon.serializables": "2.2.0",
+    "com.riseon.utils": "5.0.0",
+    "com.riseon.serializables": "2.3.1",
     "com.unity.mobile.notifications": "2.5.0",
     "com.unity.modules.uielements": "1.0.0"
   },

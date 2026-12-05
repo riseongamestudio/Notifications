@@ -4,6 +4,11 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+### Phụ thuộc
+
+- Dev cài Bootstrapper 2.0.0, Debug 2.0.0, Utils 5.0.0, Serializables 2.3.1 và Propositions 2.1.0 đã phục vụ từ registry RiseOn; API, dữ liệu và hành vi Notifications giữ nguyên.
+
+
 ## [1.1.2] - 2026-12-05
 
 ### Tài liệu
