@@ -23,7 +23,7 @@ namespace RiseOn.Notifications.Editor {
         }
         internal static string Canonical(NotificationProjectSettings settings) {
             var visited = new HashSet<string>();
-            var text = new StringBuilder(settings.outputNamespace + "|" + settings.outputAssembly + "|" + settings.data.autoRequestPermissionOnAppOpen + "|" + settings.data.minimumSessionDuration.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "|" + settings.data.channelName + "|" + settings.data.channelDescription);
+            var text = new StringBuilder(settings.outputNamespace + "|" + settings.outputAssembly + "|" + settings.data.autoRequestPermissionOnAppOpen + "|" + settings.data.minimumSessionDuration.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "|" + settings.data.editorPermissionSortingOrder + "|" + settings.data.channelName + "|" + settings.data.channelDescription);
             // Serialized properties preserve object GUIDs rather than session-dependent instance IDs.
             foreach (var definition in settings.data.definitions.Where(x => x != null).OrderBy(x => x.guid, StringComparer.Ordinal)) Append(new SerializedObject(definition), text, visited);
             var serialized = new SerializedObject(settings.data); var rules = serialized.FindProperty("rules");

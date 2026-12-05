@@ -6,6 +6,7 @@ using RiseOn.Bootstrapper;
 using RiseOn.Bootstrapper.Testing;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 namespace RiseOn.Notifications.Tests {
     [PrebuildSetup("RiseOn.Bootstrapper.Testing.BootTestSetup")]
     public class NotificationSdkTests {
@@ -17,7 +18,13 @@ namespace RiseOn.Notifications.Tests {
             Assert.That(harness.Completed.IsCompleted, Is.True); var ready = NotificationSdk.Boot.WhenReady(); Assert.That(ready.IsCompletedSuccessfully, Is.True); Assert.That(ready.Result.Outcome, Is.EqualTo(BootOutcome.Succeeded));
             Assert.That(NotificationSdk.Snapshot.Ready, Is.True, "Boot readiness must be immediately observable without waiting for another host Update."); Assert.That(NotificationSdk.Snapshot.Source, Is.EqualTo(NotificationSource.Simulation));
             var permission = NotificationSdk.RequestPermission();
-            while (!permission.IsCompleted) yield return null;
+            yield return null;
+            var dialog = UnityEngine.Object.FindAnyObjectByType<NotificationHost>().GetComponentInChildren<UIDocument>();
+            Assert.That(dialog, Is.Not.Null);
+            using (var click = NavigationSubmitEvent.GetPooled()) { click.target = dialog.rootVisualElement.Q<Button>("allow"); dialog.rootVisualElement.Q<Button>("allow").SendEvent(click); }
+            var deadline = Time.realtimeSinceStartupAsDouble + 3;
+            while (!permission.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(permission.IsCompleted, Is.True);
             Assert.That(permission.Result.Status, Is.EqualTo(NotificationPermission.Allowed));
             var type = NotificationSettings.Current.definitions[0].Type; Time.timeScale = 0;
             try {

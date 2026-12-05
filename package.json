@@ -14,7 +14,8 @@
     "com.riseon.propositions": "2.1.0",
     "com.riseon.utils": "4.1.0",
     "com.riseon.serializables": "2.2.0",
-    "com.unity.mobile.notifications": "2.5.0"
+    "com.unity.mobile.notifications": "2.5.0",
+    "com.unity.modules.uielements": "1.0.0"
   },
   "repository": {
     "type": "git",

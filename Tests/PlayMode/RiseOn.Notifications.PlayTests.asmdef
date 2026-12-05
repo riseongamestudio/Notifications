@@ -3,6 +3,8 @@
   "rootNamespace": "RiseOn.Notifications.PlayTests",
   "references": [
     "RiseOn.Notifications",
+    "RiseOn.Notifications.Simulation",
+    "UnityEngine.UI",
     "RiseOn.Bootstrapper",
     "RiseOn.Bootstrapper.Testing"
   ],

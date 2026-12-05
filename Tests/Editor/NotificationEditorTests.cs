@@ -25,6 +25,21 @@ namespace RiseOn.Notifications.Tests {
             NotificationCompiler.Apply(settings); Assert.That(File.ReadAllBytes(NotificationCompiler.Input), Is.EqualTo(before)); Assert.That(File.GetLastWriteTimeUtc(NotificationCompiler.Input), Is.EqualTo(time));
             Assert.That(NotificationCompiler.IsApplied(settings), Is.True); NotificationValidator.Validate(false);
         }
+        [Test] public void PermissionOrderDefaultsAndAppliedCatalogTrackSettings() {
+            var fresh = ScriptableObject.CreateInstance<NotificationSettings>();
+            try {
+                EditorJsonUtility.FromJsonOverwrite("{}", fresh);
+                Assert.That(fresh.editorPermissionSortingOrder, Is.EqualTo(31600));
+            } finally { UnityEngine.Object.DestroyImmediate(fresh); }
+            var settings = NotificationProjectSettings.Find(); var previous = settings.data.editorPermissionSortingOrder;
+            try {
+                settings.data.editorPermissionSortingOrder = 12345;
+                Assert.That(NotificationCompiler.IsApplied(settings), Is.False);
+                NotificationCompiler.Apply(settings);
+                Assert.That(AssetDatabase.LoadAssetAtPath<NotificationSettings>(NotificationCompiler.Catalog).editorPermissionSortingOrder, Is.EqualTo(12345));
+                Assert.That(NotificationCompiler.IsApplied(settings), Is.True);
+            } finally { settings.data.editorPermissionSortingOrder = previous; NotificationCompiler.Apply(settings); }
+        }
         [Test] public void ReorderDefinitionsDoesNotChangeInput() {
             var settings = NotificationProjectSettings.Find(); var item = ScriptableObject.CreateInstance<NotificationDefinition>(); item.guid = Guid.NewGuid().ToString("N"); item.key = "AnotherReminder";
             settings.data.definitions.Add(item);

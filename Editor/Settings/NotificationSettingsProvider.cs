@@ -24,7 +24,7 @@ namespace RiseOn.Notifications.Editor {
         private static SettingsProvider Create() {
             return new(Page, SettingsScope.Project) { guiHandler = _ => Draw(), deactivateHandler = Dispose, keywords = new[] { "reminder", "notification", "permission", "schedule", "channel", "icon", "Opened" } };
         }
-        private static void Dispose() { projectTree.Dispose(); dataTree.Dispose(); foreach (var tree in definitionTrees.Values) tree.Dispose(); definitionTrees.Clear(); }
+        internal static void Dispose() { projectTree.Dispose(); dataTree.Dispose(); foreach (var tree in definitionTrees.Values) tree.Dispose(); definitionTrees.Clear(); }
         private static void Run(Action action) { try { action(); error = null; } catch (Exception exception) { error = exception.Message; UnityEngine.Debug.LogException(exception); } RepaintUtils.Request(); }
         internal static void Draw() {
             using var page = SettingsPage.Begin();
@@ -83,6 +83,7 @@ namespace RiseOn.Notifications.Editor {
                 }
             }
             using (var section = new Section("Permission", "iOS usually asks once. Android 13+ may ask at most twice after denials, depending on OS/target. Target 32 or older may stop after one denial. Swipe-away does not change permission. RequestPermission does not guarantee a prompt; the player may open Settings.")) {
+                root.Children["editorPermissionSortingOrder"].Draw(new GUIContent("Editor sorting order", "Permission simulation only. Default 31600 is in the native simulation band. OS notification UI keeps its own order."));
                 root.Children["autoRequestPermissionOnAppOpen"].Draw(new GUIContent("Ask on app open", "Enabled by default. Disable for contextual game UI that calls RequestPermission after explaining the benefit. The pack performs one request operation after Boot, without blocking readiness; resume only refreshes."));
             }
             using (var section = Section.Foldout("RiseOn.Notifications.Android", "Android", "One stable Reminders channel. User channel choices are preserved; the pack never deletes a channel.", onFold: (open, alt) => { if (alt) { Section.SetExpandedRecursively(root.Children["channelName"], open); Section.SetExpandedRecursively(root.Children["channelDescription"], open); } })) {

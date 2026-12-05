@@ -21,8 +21,8 @@ namespace RiseOn.Notifications.Tests {
             settings = NotificationProjectSettings.Find(); definitions = settings.data.definitions.ToArray(); rules = settings.data.rules.ToArray();
             settings.data.rules.Clear();
             if (definitions.Length > 0) settings.data.rules.Add(new NotificationRule { type = definitions[0], kind = NotificationRuleKind.Duration, hours = new() { 24, 72 }, days = 2, count = 2, minimumLeadHours = 4, slotMinutes = new() { 540, 720, 1260 }, condition = new RiseOn.Propositions.PropositionTrue() });
-            window = ScriptableObject.CreateInstance<NotificationSettingsCaptureWindow>(); window.titleContent = new GUIContent("Notifications Settings"); window.Show();
-            window.position = new Rect(0, 0, widths[0], 1600);
+            window = ScriptableObject.CreateInstance<NotificationSettingsCaptureWindow>(); window.titleContent = new GUIContent("Notifications Settings"); window.position = new Rect(-20000, -20000, widths[0], 1600); window.ShowPopup();
+            window.position = new Rect(-20000, -20000, widths[0], 1600);
             SessionState.SetBool("RiseOn.Notifications.Schedule", true); SessionState.SetBool("RiseOn.Notifications.Android", true); SessionState.SetBool("RiseOn.Notifications.Setup", true); SessionState.SetBool("RiseOn.Notifications.Inspection", true);
             EditorApplication.update += Tick;
         }
@@ -53,7 +53,7 @@ namespace RiseOn.Notifications.Tests {
                 if (++index == widths.Length) { Restore(); EditorApplication.update -= Tick; window.Close(); EditorApplication.Exit(0); return; }
                 if (index is 5) { settings.data.definitions.Clear(); settings.data.rules.Clear(); }
                 else if (settings.data.rules.Count > 0) settings.data.rules[0].kind = index is 1 ? NotificationRuleKind.CalendarDay : NotificationRuleKind.DailySlots;
-                frames = 0; window.position = new Rect(0, 0, widths[index], 1600);
+                frames = 0; window.position = new Rect(-20000, -20000, widths[index], 1600);
             } catch (Exception error) { Restore(); File.WriteAllText("Library/notifications-capture-error.txt", error.ToString()); UnityEngine.Debug.LogException(error); EditorApplication.update -= Tick; EditorApplication.Exit(1); }
         }
         private static void Expand() {
@@ -78,6 +78,7 @@ namespace RiseOn.Notifications.Tests {
     }
     internal sealed class NotificationSettingsCaptureWindow : EditorWindow {
         private Vector2 scroll;
+        private void OnDisable() { NotificationSettingsProvider.Dispose(); }
         private void OnGUI() { scroll = EditorGUILayout.BeginScrollView(scroll); NotificationSettingsProvider.Draw(); EditorGUILayout.EndScrollView(); }
     }
 }

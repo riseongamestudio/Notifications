@@ -4,6 +4,16 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+### Thay đổi
+- Tester chọn Allow/Don't allow trong permission stand-in UI Toolkit của Editor; Boot vẫn ready trước khi chọn, native Android/iOS và NotificationContentSource giữ nguyên.
+- Dev chỉnh Editor sorting order trong Permission (mặc định 31600); hộp thoại theo Editor light/dark ngay khi skin đổi, không tạo EventSystem và không có picker prefab cho view chỉ giả lập.
+- Người kiểm có test Allow/Deny, yêu cầu đồng thời, teardown/unload scene không tự cấp quyền, điều hướng bàn phím, sorting order tùy chỉnh và timeScale = 0.
+
+### Nâng cấp
+- Dev bấm **Apply definitions and code** một lần để cập nhật catalog/hash với Editor sorting order.
+- Người viết test Editor/PlayMode phải chọn nút `allow` hoặc `deny` trên UIDocument `notification-permission` trước khi chờ RequestPermission hoàn tất; hành vi tự Allowed trong Editor đã thay đổi. Allow trả Allowed, Don't allow trả Denied; hủy host/reset giữ trạng thái trước yêu cầu và báo Simulation dismissed.
+- API public và dữ liệu lời nhắc giữ nguyên. Người phát hành lưu ý thay đổi hành vi Editor khi chọn phiên bản phát hành; package.json chưa tăng version.
+
 ## [1.0.0] - 2026-12-04
 
 ### Phát hành

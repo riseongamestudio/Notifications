@@ -1,0 +1,27 @@
+.notification-permission {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    align-items: center; justify-content: center;
+    background-color: rgba(0, 0, 0, 0.45);
+    transition-property: opacity; transition-duration: 0.12s;
+    --surface: rgb(246, 246, 246); --text: rgb(30, 30, 30);
+    --button: rgb(226, 226, 226); --border: rgb(120, 120, 120);
+}
+.notification-permission.dark {
+    --surface: rgb(46, 46, 46); --text: rgb(238, 238, 238);
+    --button: rgb(65, 65, 65); --border: rgb(150, 150, 150);
+}
+.notification-permission .card {
+    width: 360px; max-width: 94%; max-height: 94%; padding: 20px;
+    background-color: var(--surface); color: var(--text);
+    border-radius: 12px;
+}
+.notification-permission Label { color: var(--text); white-space: normal; }
+.notification-permission .title { font-size: 20px; -unity-font-style: bold; margin-bottom: 12px; }
+.notification-permission .message { font-size: 15px; margin-bottom: 12px; }
+.notification-permission .actions { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+.notification-permission Button {
+    color: var(--text); background-color: var(--button); min-height: 40px;
+    min-width: 100px; margin: 4px; border-width: 1px; border-color: var(--border); border-radius: 6px;
+}
+.notification-permission Button:hover { border-color: rgb(60, 145, 235); }
+.notification-permission Button:focus { border-width: 3px; border-color: rgb(60, 145, 235); }

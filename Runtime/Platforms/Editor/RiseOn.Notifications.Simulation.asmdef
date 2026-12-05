@@ -1,0 +1,13 @@
+{
+  "name": "RiseOn.Notifications.Simulation",
+  "rootNamespace": "RiseOn.Notifications.Simulation",
+  "references": [
+    "RiseOn.Notifications"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ]
+}

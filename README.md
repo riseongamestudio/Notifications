@@ -1,6 +1,6 @@
 # RiseOn Notifications
 
-Dev game dùng pack để khai lịch nhắc cục bộ và lưu deadline theo state. Pack phục hồi lời nhắc qua restart, chỉ giao OS khi app ra nền, rút lịch của mình khi người chơi quay lại. Android và iOS dùng Unity Mobile Notifications 2.5.0; Editor dùng simulation riêng. Notifications không vẽ overlay và không có sortingOrder riêng.
+Dev game dùng pack để khai lịch nhắc cục bộ và lưu deadline theo state. Pack phục hồi lời nhắc qua restart, chỉ giao OS khi app ra nền, rút lịch của mình khi người chơi quay lại. Android và iOS dùng Unity Mobile Notifications 2.5.0; Editor dùng simulation riêng. Tester chọn Allow/Don't allow trong hộp thoại UI Toolkit khi Editor xin quyền. Dev sửa **Editor sorting order** tại mục Permission (mặc định 31600 theo dải giả lập native của dự án); OS giữ thứ tự hiển thị/theme riêng. Hộp thoại Editor theo skin hiện tại, không tạo EventSystem và không có View Prefab vì người chơi không thấy nó trong build thật.
 
 ## Mục lục
 
@@ -18,6 +18,7 @@ Dev game dùng pack để khai lịch nhắc cục bộ và lưu deadline theo s
 |---|---|---|
 | Unity 6000.3 | Unity Hub | Android/iOS Player và Editor |
 | Odin Inspector | Cài từ Asset Store | Authoring và chuẩn gate assembly RiseOn |
+| UI Toolkit (`com.unity.modules.uielements` 1.0.0) | Module Unity theo package.json | Permission stand-in trong Editor |
 | Unity Mobile Notifications 2.5.0 | UPM theo package.json | Native scheduling, quyền, channel, icon, reboot |
 | Bootstrapper 1.0.0 | Registry RiseOn theo package.json | Một NotificationSdk.Boot |
 | Debug 1.0.0 | Registry RiseOn theo package.json | Commands non-Final và contract build |
@@ -73,7 +74,7 @@ Dev không gọi lại Set/Remove khi load cùng save: ledger tự restore. Rest
 
 Dev làm UI preference bằng `GetEnabled(type)`/`SetEnabled(type, bool)`; loại mới mặc định bật. Tắt hủy pending đúng loại, giữ desired; bật lại không replay giờ đã qua và không xin quyền.
 
-Toggle **Automatically request permission on app open** mặc định bật. Host thực hiện sau Boot, không đợi prompt để ready. Dev tắt toggle nếu muốn gọi `RequestPermission()` sau lời giải thích trong UI game. iOS thường chỉ hỏi một lần; Android 13+ có thể hỏi tối đa hai lần sau Deny tùy OS/target; target ≤32 có thể ngừng sau một Deny. Swipe-away không đổi quyền; gọi SDK không bảo đảm hiện prompt. Dev chỉ gọi `OpenSettings()` khi người chơi yêu cầu. Unity iOS launch auto-request luôn phải tắt để chỉ có một owner.
+Toggle **Automatically request permission on app open** mặc định bật. Host thực hiện sau Boot, không đợi prompt để ready. Tester trong Editor phải chọn quyền để hoàn tất RequestPermission; nhiều lời gọi đang chờ dùng chung một hộp thoại. Allow được giữ đến hết phiên; Deny cho phép gọi RequestPermission để thử lại. Đóng host/reset/thoát Play giữ quyền trước đó và hoàn tất yêu cầu với trạng thái Simulation dismissed, không tự cấp quyền. Dev tự gate raw gameplay input nếu cần khi hộp thoại mở; UITK dùng hệ thống input mặc định khi không có EventSystem, còn scene trộn uGUI cần module/actions đúng backend do game cấu hình. Dev tắt toggle nếu muốn gọi `RequestPermission()` sau lời giải thích trong UI game. iOS thường chỉ hỏi một lần; Android 13+ có thể hỏi tối đa hai lần sau Deny tùy OS/target; target ≤32 có thể ngừng sau một Deny. Swipe-away không đổi quyền; gọi SDK không bảo đảm hiện prompt. Dev chỉ gọi `OpenSettings()` khi người chơi yêu cầu. Unity iOS launch auto-request luôn phải tắt để chỉ có một owner.
 
 Owner game chuẩn bị state/route trước khi đăng ký event: `+=` có thể gọi ngay, đồng bộ:
 

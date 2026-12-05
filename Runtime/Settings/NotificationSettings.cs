@@ -10,6 +10,7 @@ namespace RiseOn.Notifications {
         internal const string ResourceName = "RiseOnNotificationCatalog";
         [SerializeField, HideInInspector] internal BootStepSettings boot = CreateBoot();
         [SerializeField] internal bool autoRequestPermissionOnAppOpen = true;
+        [SerializeField] internal int editorPermissionSortingOrder = 31600;
         [SerializeField, MinValue(0)] internal float minimumSessionDuration;
         [SerializeField] internal string channelName = "Reminders", channelDescription = "Game reminders";
         [SerializeField] internal List<NotificationDefinition> definitions = new();
