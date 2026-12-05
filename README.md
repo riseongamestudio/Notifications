@@ -40,7 +40,7 @@ Dev thêm Notifications 1.1.0 vào manifest sau khi cấu hình registry:
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications":"1.1.0"}}
+{"dependencies":{"com.riseon.notifications":"1.1.1"}}
 ```
 <!-- /riseon:self-install -->
 

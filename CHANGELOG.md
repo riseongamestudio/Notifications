@@ -4,6 +4,8 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-05
+
 ### Sửa lỗi
 - Người bảo trì chạy Roslyn harness nhận đầy đủ exception trên stderr và exit code 1 khi lỗi, kể cả lỗi khởi tạo framework references; lượt thành công trả 0.
 - Người bảo trì dùng static local helpers với context tường minh cho dựng permission view và chờ kết quả; giữ task dùng chung, fade và teardown.
