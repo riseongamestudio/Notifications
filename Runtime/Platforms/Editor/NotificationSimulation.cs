@@ -20,12 +20,13 @@ namespace RiseOn.Notifications {
         public Task<NotificationPermissionResult> Request() {
             if (request is { IsCompleted: false }) return request;
             if (permission is NotificationPermission.Allowed) return Task.FromResult(ReadPermission());
-            return request = RequestDialog();
-        }
-        private async Task<NotificationPermissionResult> RequestDialog() {
-            var choice = await NotificationPermissionDialog.Show(host, settings.editorPermissionSortingOrder);
-            if (choice.HasValue) permission = choice.Value ? NotificationPermission.Allowed : NotificationPermission.Denied;
-            return new(permission, choice.HasValue ? "Simulation: " + permission : "Simulation dismissed: " + permission, true);
+            return request = RequestDialog(this);
+
+            static async Task<NotificationPermissionResult> RequestDialog(NotificationSimulation context) {
+                var choice = await NotificationPermissionDialog.Show(context.host, context.settings.editorPermissionSortingOrder);
+                if (choice.HasValue) context.permission = choice.Value ? NotificationPermission.Allowed : NotificationPermission.Denied;
+                return new(context.permission, choice.HasValue ? "Simulation: " + context.permission : "Simulation dismissed: " + context.permission, true);
+            }
         }
         public Task<NativeOpen> QueryOpen() { var value = open; open = null; return Task.FromResult(value); }
         public void Submit(Occurrence value, string payload) { pending[value.native] = payload; }

@@ -36,7 +36,7 @@ Dev cấu hình registry RiseOn:
 {"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}]}
 ```
 
-Dev thêm Notifications 1.0.0 vào manifest sau khi cấu hình registry:
+Dev thêm Notifications 1.1.0 vào manifest sau khi cấu hình registry:
 
 <!-- riseon:self-install -->
 ```json

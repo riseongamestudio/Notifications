@@ -4,6 +4,11 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+### Sửa lỗi
+- Người bảo trì chạy Roslyn harness nhận đầy đủ exception trên stderr và exit code 1 khi lỗi, kể cả lỗi khởi tạo framework references; lượt thành công trả 0.
+- Người bảo trì dùng static local helpers với context tường minh cho dựng permission view và chờ kết quả; giữ task dùng chung, fade và teardown.
+- Dev cài Notifications theo phiên bản 1.1.0 thống nhất trong hướng dẫn và manifest mẫu.
+
 ## [1.1.0] - 2026-12-05
 
 ### Thay đổi
@@ -14,7 +19,7 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 ### Nâng cấp
 - Dev bấm **Apply definitions and code** một lần để cập nhật catalog/hash với Editor sorting order.
 - Người viết test Editor/PlayMode phải chọn nút `allow` hoặc `deny` trên UIDocument `notification-permission` trước khi chờ RequestPermission hoàn tất; hành vi tự Allowed trong Editor đã thay đổi. Allow trả Allowed, Don't allow trả Denied; hủy host/reset giữ trạng thái trước yêu cầu và báo Simulation dismissed.
-- API public và dữ liệu lời nhắc giữ nguyên. Người phát hành lưu ý thay đổi hành vi Editor khi chọn phiên bản phát hành; package.json chưa tăng version.
+- API public và dữ liệu lời nhắc giữ nguyên. Dev nâng lên 1.1.0 cần cập nhật test Editor theo lựa chọn permission ở trên.
 
 ## [1.0.0] - 2026-12-04
 

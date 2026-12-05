@@ -18,58 +18,58 @@ namespace RiseOn.Notifications {
         internal static Task<bool?> Show(NotificationHost host, int sortingOrder) {
             var view = new GameObject("Notification permission simulation", typeof(UIDocument)).AddComponent<NotificationPermissionDialog>();
             view.transform.SetParent(host.transform, false);
-            try { view.Build(sortingOrder); return view.completion.Task; }
+            try { Build(view, sortingOrder); return view.completion.Task; }
             catch { Destroy(view.gameObject); throw; }
-        }
 
-        private void Build(int sortingOrder) {
-            panel = ScriptableObject.CreateInstance<PanelSettings>();
-            panel.sortingOrder = sortingOrder;
-            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            panel.referenceResolution = new Vector2Int(360, 640);
-            panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            panel.match = 0;
-            panel.themeStyleSheet = Resources.Load<ThemeStyleSheet>("NotificationPermissionTheme");
-            if (panel.themeStyleSheet == null) throw new InvalidOperationException("Notifications permission theme is missing.");
-            var document = GetComponent<UIDocument>();
-            document.panelSettings = panel;
-            overlay = document.rootVisualElement;
-            overlay.name = "notification-permission";
-            overlay.AddToClassList("notification-permission");
-            var card = new ScrollView(ScrollViewMode.Vertical);
-            card.AddToClassList("card");
-            overlay.Add(card);
-            var title = new Label("Allow notifications?");
-            title.AddToClassList("title");
-            card.Add(title);
-            var message = new Label(Application.productName + " would like to send you notifications.");
-            message.AddToClassList("message");
-            card.Add(message);
-            var hint = new Label("Editor simulation. This choice does not change device permission.");
-            hint.AddToClassList("message");
-            card.Add(hint);
-            var actions = new VisualElement();
-            actions.AddToClassList("actions");
-            card.Add(actions);
-            deny = new Button(() => Pick(false)) { name = "deny", text = "Don't allow" };
-            allow = new Button(() => Pick(true)) { name = "allow", text = "Allow" };
-            actions.Add(deny); actions.Add(allow);
-            overlay.RegisterCallback<NavigationMoveEvent>(e => {
-                if (e.direction is NavigationMoveEvent.Direction.None) return;
-                MoveFocus(); overlay.focusController.IgnoreEvent(e); e.StopPropagation();
-            });
-            overlay.RegisterCallback<KeyDownEvent>(e => {
-                if (e.keyCode is not KeyCode.Tab) return;
-                MoveFocus(); e.StopPropagation();
-            });
-            overlay.RegisterCallback<NavigationCancelEvent>(e => e.StopPropagation());
-            overlay.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
-            ApplyTheme();
-            overlay.style.opacity = 0;
-            overlay.schedule.Execute(() => {
-                previousFocus = overlay.focusController.focusedElement as VisualElement;
-                overlay.style.opacity = 1; deny.Focus();
-            }).ExecuteLater(16);
+            static void Build(NotificationPermissionDialog context, int sortingOrder) {
+                context.panel = ScriptableObject.CreateInstance<PanelSettings>();
+                context.panel.sortingOrder = sortingOrder;
+                context.panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+                context.panel.referenceResolution = new Vector2Int(360, 640);
+                context.panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+                context.panel.match = 0;
+                context.panel.themeStyleSheet = Resources.Load<ThemeStyleSheet>("NotificationPermissionTheme");
+                if (context.panel.themeStyleSheet == null) throw new InvalidOperationException("Notifications permission theme is missing.");
+                var document = context.GetComponent<UIDocument>();
+                document.panelSettings = context.panel;
+                context.overlay = document.rootVisualElement;
+                context.overlay.name = "notification-permission";
+                context.overlay.AddToClassList("notification-permission");
+                var card = new ScrollView(ScrollViewMode.Vertical);
+                card.AddToClassList("card");
+                context.overlay.Add(card);
+                var title = new Label("Allow notifications?");
+                title.AddToClassList("title");
+                card.Add(title);
+                var message = new Label(Application.productName + " would like to send you notifications.");
+                message.AddToClassList("message");
+                card.Add(message);
+                var hint = new Label("Editor simulation. This choice does not change device permission.");
+                hint.AddToClassList("message");
+                card.Add(hint);
+                var actions = new VisualElement();
+                actions.AddToClassList("actions");
+                card.Add(actions);
+                context.deny = new Button(() => context.Pick(false)) { name = "deny", text = "Don't allow" };
+                context.allow = new Button(() => context.Pick(true)) { name = "allow", text = "Allow" };
+                actions.Add(context.deny); actions.Add(context.allow);
+                context.overlay.RegisterCallback<NavigationMoveEvent>(e => {
+                    if (e.direction is NavigationMoveEvent.Direction.None) return;
+                    context.MoveFocus(); context.overlay.focusController.IgnoreEvent(e); e.StopPropagation();
+                });
+                context.overlay.RegisterCallback<KeyDownEvent>(e => {
+                    if (e.keyCode is not KeyCode.Tab) return;
+                    context.MoveFocus(); e.StopPropagation();
+                });
+                context.overlay.RegisterCallback<NavigationCancelEvent>(e => e.StopPropagation());
+                context.overlay.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
+                context.ApplyTheme();
+                context.overlay.style.opacity = 0;
+                context.overlay.schedule.Execute(() => {
+                    context.previousFocus = context.overlay.focusController.focusedElement as VisualElement;
+                    context.overlay.style.opacity = 1; context.deny.Focus();
+                }).ExecuteLater(16);
+            }
         }
 
         private void MoveFocus() {
