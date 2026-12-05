@@ -4,6 +4,8 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-05
+
 ### Tài liệu
 
 - Dev lấy phiên bản Notifications từ manifest mẫu trong hướng dẫn cài đặt; câu giới thiệu không giữ một số phiên bản riêng có thể lệch sau phát hành.
