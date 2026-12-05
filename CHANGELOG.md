@@ -4,6 +4,10 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+### Tài liệu
+
+- Dev đọc hướng dẫn cài đặt với cùng phiên bản Notifications 1.1.1 như manifest mẫu và bản registry đã phục vụ.
+
 ## [1.1.1] - 2026-12-05
 
 ### Sửa lỗi
