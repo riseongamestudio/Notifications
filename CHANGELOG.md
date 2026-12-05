@@ -4,6 +4,8 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
 ### Thay đổi
 - Tester chọn Allow/Don't allow trong permission stand-in UI Toolkit của Editor; Boot vẫn ready trước khi chọn, native Android/iOS và NotificationContentSource giữ nguyên.
 - Dev chỉnh Editor sorting order trong Permission (mặc định 31600); hộp thoại theo Editor light/dark ngay khi skin đổi, không tạo EventSystem và không có picker prefab cho view chỉ giả lập.
