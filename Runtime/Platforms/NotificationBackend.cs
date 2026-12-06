@@ -22,6 +22,7 @@ namespace RiseOn.Notifications {
         internal const string SmallIcon = "riseon_notification_small";
         internal const string LargeIcon = "riseon_notification_large";
         internal static Func<NotificationHost, INotificationBackend> android, ios, editor;
+        internal static bool Supports(RuntimePlatform platform) { return platform is RuntimePlatform.Android or RuntimePlatform.IPhonePlayer or RuntimePlatform.WindowsEditor or RuntimePlatform.OSXEditor or RuntimePlatform.LinuxEditor; }
         internal static INotificationBackend Create(NotificationHost host) {
             return Application.platform switch {
                 RuntimePlatform.WindowsEditor or RuntimePlatform.OSXEditor or RuntimePlatform.LinuxEditor => editor?.Invoke(host) ?? throw new InvalidOperationException("Notifications Editor adapter is missing."),

@@ -20,6 +20,11 @@ internal static class Program {
             var head = "V|1\nH|" + new string('a', 64) + "\nA|Game\nN|GameApi\n";
             string a = "T|00000000000000000000000000000002|Energy\n", b = "T|00000000000000000000000000000001|Generic\n";
             var good = Generate(head + a + b, pack); Check(!good.Diagnostics.Any(x => x.Severity is DiagnosticSeverity.Error), "valid input");
+            Check(!CSharpSyntaxTree.ParseText(good.Source).GetRoot().DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.FieldDeclarationSyntax>().Any(), "no generated fields without Odin");
+            var gated = CSharpCompilation.Create("WithoutOdin", new[] { CSharpSyntaxTree.ParseText(good.Source) }, framework, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            Check(!gated.GetDiagnostics().Any(x => x.Severity is DiagnosticSeverity.Error), "generated output compiles without Odin or Notifications assembly");
+            var enabled = CSharpCompilation.Create("WithOdin", new[] { CSharpSyntaxTree.ParseText(good.Source, new CSharpParseOptions(LanguageVersion.CSharp9, preprocessorSymbols: new[] { "ODIN_INSPECTOR" })) }, framework.Concat(new[] { pack }), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            Check(!enabled.GetDiagnostics().Any(x => x.Severity is DiagnosticSeverity.Error), "generated output compiles with Odin and Notifications assembly");
             Check(good.Source.Contains("NotificationType Energy") && good.Source.Contains("NotificationType Generic"), "typed fields");
             Check(good.Source.IndexOf("Generic", StringComparison.Ordinal) < good.Source.IndexOf("Energy", StringComparison.Ordinal), "GUID sort");
             Check(Generate(head + b + a, pack).Source == good.Source, "reorder deterministic");

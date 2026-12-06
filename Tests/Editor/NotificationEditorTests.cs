@@ -8,6 +8,88 @@ using UnityEditor;
 using UnityEngine;
 namespace RiseOn.Notifications.Tests {
     public class NotificationEditorTests {
+        [Test] public void MissingCatalogKeepsBootMetadataReadableWithoutInitializingAService() {
+            const string held = "Assets/NotificationsHeldCatalog.asset";
+            NotificationSdk.Reset();
+            Assert.That(AssetDatabase.MoveAsset(NotificationCompiler.Catalog, held), Is.Empty);
+            try {
+                Assert.That(NotificationSdk.Boot.Settings, Is.Not.Null);
+                Assert.That(NotificationSdk.Boot.SettingsOwner, Is.Null);
+                Assert.That(NotificationSdk.Snapshot, Is.Null);
+                Assert.Throws<InvalidOperationException>(() => _ = NotificationSettings.Current);
+            } finally { Assert.That(AssetDatabase.MoveAsset(held, NotificationCompiler.Catalog), Is.Empty); }
+        }
+        [TestCase(true)] [TestCase(false)]
+        public void LeavingValidEditsAppliesOrDiscardsOnlyAuthoring(bool apply) {
+            var settings = NotificationProjectSettings.Find(); var previous = settings.data.minimumSessionDuration;
+            try {
+                settings.data.minimumSessionDuration = previous + 1;
+                var asked = false;
+                NotificationSettingsProvider.Leave((title, message, accept, cancel) => {
+                    asked = true;
+                    Assert.That(accept, Is.EqualTo("Apply definitions and code"));
+                    Assert.That(cancel, Is.EqualTo("Discard authoring edits"));
+                    Assert.That(message, Does.Contain("Neither action undoes refactored scripts"));
+                    return apply;
+                });
+                Assert.That(asked, Is.True);
+                Assert.That(settings.data.minimumSessionDuration, Is.EqualTo(apply ? previous + 1 : previous));
+                Assert.That(NotificationCompiler.IsApplied(settings), Is.True);
+            } finally { settings.data.minimumSessionDuration = previous; NotificationCompiler.Apply(settings); }
+        }
+        [TestCase(true)] [TestCase(false)]
+        public void LeavingInvalidEditsOffersDiscardOrKeepWithoutApplying(bool discard) {
+            var settings = NotificationProjectSettings.Find(); var previous = settings.outputNamespace;
+            var output = File.ReadAllBytes(NotificationCompiler.OutputPath(settings));
+            try {
+                settings.outputNamespace = "invalid namespace";
+                NotificationSettingsProvider.Leave((title, message, accept, cancel) => {
+                    Assert.That(accept, Is.EqualTo("Discard authoring edits")); Assert.That(cancel, Is.EqualTo("Keep authoring edits")); return discard;
+                });
+                Assert.That(settings.outputNamespace, Is.EqualTo(discard ? previous : "invalid namespace"));
+                Assert.That(File.ReadAllBytes(NotificationCompiler.OutputPath(settings)), Is.EqualTo(output));
+            } finally { settings.outputNamespace = previous; }
+        }
+        [TestCase(true)] [TestCase(false)]
+        public void LeavingMissingAssemblyOffersDiscardOrKeepBeforeFormatting(bool discard) {
+            var settings = NotificationProjectSettings.Find(); var previous = settings.outputAssembly;
+            var path = NotificationCompiler.OutputPath(settings); var output = File.ReadAllBytes(path);
+            var asked = false;
+            try {
+                settings.outputAssembly = "Missing.Game.Assembly";
+                NotificationSettingsProvider.Leave((title, message, accept, cancel) => {
+                    asked = true;
+                    Assert.That(accept, Is.EqualTo("Discard authoring edits")); Assert.That(cancel, Is.EqualTo("Keep authoring edits"));
+                    return discard;
+                });
+                Assert.That(asked, Is.True);
+                Assert.That(settings.outputAssembly, Is.EqualTo(discard ? previous : "Missing.Game.Assembly"));
+                Assert.That(File.ReadAllBytes(path), Is.EqualTo(output));
+            } finally { settings.outputAssembly = previous; }
+        }
+        [TestCase(RuntimePlatform.WindowsPlayer, false)]
+        [TestCase(RuntimePlatform.LinuxPlayer, false)]
+        [TestCase(RuntimePlatform.OSXPlayer, false)]
+        [TestCase(RuntimePlatform.WebGLPlayer, false)]
+        [TestCase(RuntimePlatform.Android, true)]
+        [TestCase(RuntimePlatform.IPhonePlayer, true)]
+        [TestCase(RuntimePlatform.WindowsEditor, true)]
+        [TestCase(RuntimePlatform.OSXEditor, true)]
+        [TestCase(RuntimePlatform.LinuxEditor, true)]
+        public void OnlySupportedPlatformsUseNotificationBackends(RuntimePlatform platform, bool expected) {
+            Assert.That(NotificationPlatform.Supports(platform), Is.EqualTo(expected));
+        }
+        [Test] public void CustomAssemblyOutputStaysInThePackGeneratedFolder() {
+            const string folder = "Assets/NotificationsAssemblyProbe";
+            var settings = NotificationProjectSettings.Find(); var previous = settings.outputAssembly;
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(folder + "/Game.NotificationsProbe.asmdef", "{\"name\":\"Game.NotificationsProbe\",\"references\":[\"RiseOn.Notifications\"],\"defineConstraints\":[\"ODIN_INSPECTOR\"]}");
+            AssetDatabase.ImportAsset(folder + "/Game.NotificationsProbe.asmdef");
+            try {
+                settings.outputAssembly = "Game.NotificationsProbe";
+                Assert.That(NotificationCompiler.OutputPath(settings), Is.EqualTo("Assets/RiseOn/Notifications/Generated/Notifications.g.cs"));
+            } finally { settings.outputAssembly = previous; AssetDatabase.DeleteAsset(folder); }
+        }
         [Test] public void ApplyPreservesBootFieldsOwnedByBootstrapperPage() {
             var settings = NotificationProjectSettings.Find(); var catalog = AssetDatabase.LoadAssetAtPath<NotificationSettings>(NotificationCompiler.Catalog); var weight = catalog.boot.Weight; var auto = settings.data.autoRequestPermissionOnAppOpen;
             catalog.boot.Weight = 3; settings.data.autoRequestPermissionOnAppOpen = !auto;
@@ -59,14 +141,16 @@ namespace RiseOn.Notifications.Tests {
             var path = "Assets/NotificationsRenameProbe.cs"; var original = "using Alias = NotificationFixture.Notifications; using static NotificationFixture.Notifications; class NotificationsRenameProbe { object A = Alias." + key + "; object B = " + key + "; string C = nameof(Alias." + key + "); string Literal = \"" + key + "\"; }";
             original += "\n/// <see cref=\"NotificationFixture.Notifications." + key + "\"/>\nclass DocumentedProbe {}\nnamespace Other { class Notifications { public static object " + key + "; } }\nclass OtherProbe { object Value = Other.Notifications." + key + "; }";
             File.WriteAllText(path, original); AssetDatabase.ImportAsset(path);
+            var originals = new System.Collections.Generic.Dictionary<string, byte[]>();
             try {
                 var plan = CodeRename.Preview(type, new[] { (key, "RenamedReminder") }); Assert.That(plan.Paths.Any(x => x.EndsWith("NotificationsRenameProbe.cs", StringComparison.Ordinal)), Is.True);
+                foreach (var caller in plan.Paths) originals[caller] = File.ReadAllBytes(caller);
                 CodeRename.Apply(plan);
                 var changed = File.ReadAllText(path); Assert.That(changed.Contains("Alias.RenamedReminder"), Is.True); Assert.That(changed.Contains("nameof(Alias.RenamedReminder)"), Is.True); Assert.That(changed.Contains("string Literal = \"" + key + "\""), Is.True);
                 Assert.That(changed.Contains("cref=\"NotificationFixture.Notifications.RenamedReminder\""), Is.True);
                 Assert.That(changed.Contains("Other.Notifications." + key), Is.True);
                 File.WriteAllText(path, original + " // caller changed"); Assert.Throws<InvalidOperationException>(() => CodeRename.Apply(plan)); Assert.That(File.ReadAllText(path).Contains("RenamedReminder"), Is.False);
-            } finally { AssetDatabase.DeleteAsset(path); }
+            } finally { foreach (var caller in originals) File.WriteAllBytes(caller.Key, caller.Value); AssetDatabase.DeleteAsset(path); }
         }
         [Test] public void NativeIconValidationBlocksUnreadableAndUndersizedTextures() {
             var native = NotificationSetup.Read(); var old = native.DrawableResources.FirstOrDefault(x => x.Id is NotificationPlatform.SmallIcon)?.Asset; UnityEngine.Object.DestroyImmediate(native);
@@ -115,7 +199,7 @@ namespace RiseOn.Notifications.Tests {
                 else {
                     Assert.That(issues.Any(x => x.Contains("must directly reference RiseOn.Notifications") && x.Contains(folder + "/Probe.asmdef")), Is.True);
                     Assert.Throws<InvalidOperationException>(() => NotificationCompiler.Apply(settings));
-                    Assert.That(File.Exists(NotificationCompiler.OutputPath(settings)), Is.False);
+                    Assert.That(File.ReadAllBytes(NotificationCompiler.OutputPath(settings)), Is.EqualTo(output));
                     Assert.That(File.ReadAllBytes(NotificationCompiler.Input), Is.EqualTo(input)); Assert.That(File.ReadAllBytes(NotificationCompiler.Catalog), Is.EqualTo(catalog)); Assert.That(File.ReadAllBytes(NotificationCompiler.Snapshot), Is.EqualTo(snapshot));
                     settings.outputAssembly = previous; Assert.That(File.ReadAllBytes(NotificationCompiler.OutputPath(settings)), Is.EqualTo(output));
                 }

@@ -12,7 +12,7 @@ using UnityEditor.Compilation;
 using UnityEngine;
 namespace RiseOn.Notifications.Editor {
     internal static class NotificationCompiler {
-        internal const string Input = "Assets/RiseOn/Notifications/Notifications.RiseOnNotificationsGenerator.additionalfile";
+        internal const string Input = "Assets/RiseOn/Notifications/Generated/Notifications.RiseOnNotificationsGenerator.additionalfile";
         internal const string Catalog = "Assets/RiseOn/Notifications/Resources/RiseOnNotificationCatalog.asset";
         internal const string Snapshot = "UserSettings/RiseOnNotificationsSnapshot.json";
         internal const string Refactored = "UserSettings/RiseOnNotificationsRefactored.txt";
@@ -50,7 +50,7 @@ namespace RiseOn.Notifications.Editor {
             if (settings.outputAssembly is "Assembly-CSharp") return "Assets/RiseOn/Notifications/Generated/Notifications.g.cs";
             var asmdef = CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName(settings.outputAssembly);
             if (string.IsNullOrEmpty(asmdef) || !asmdef.StartsWith("Assets/", StringComparison.Ordinal)) throw new InvalidOperationException("Choose a game assembly defined under Assets.");
-            return System.IO.Path.GetDirectoryName(asmdef).Replace('\\', '/') + "/Notifications.Generated/Notifications.g.cs";
+            return "Assets/RiseOn/Notifications/Generated/Notifications.g.cs";
         }
         internal static string BuildCode(NotificationProjectSettings settings) { return NotificationCode.Build(settings.outputNamespace, Hash(settings), settings.data.definitions.Select(x => (x.guid, x.key))); }
         internal static string BuildInput(NotificationProjectSettings settings) {
@@ -110,6 +110,15 @@ namespace RiseOn.Notifications.Editor {
             foreach (var removed in existing.Values.Where(x => !current.Contains(x.guid))) Undo.DestroyObjectImmediate(removed);
             catalog.hash = Hash(settings); EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssetIfDirty(catalog);
             var output = OutputPath(settings); Directory.CreateDirectory(System.IO.Path.GetDirectoryName(output));
+            const string assemblyReference = "Assets/RiseOn/Notifications/Generated/Notifications.asmref";
+            if (settings.outputAssembly is "Assembly-CSharp") {
+                if (File.Exists(assemblyReference) && !AssetDatabase.DeleteAsset(assemblyReference)) throw new IOException("Could not remove Notifications assembly reference.");
+            } else {
+                var asmdef = CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName(settings.outputAssembly);
+                var reference = "{\"reference\":\"GUID:" + AssetDatabase.AssetPathToGUID(asmdef) + "\"}";
+                if (!File.Exists(assemblyReference) || File.ReadAllText(assemblyReference) != reference) File.WriteAllText(assemblyReference, reference, new UTF8Encoding(false));
+                AssetDatabase.ImportAsset(assemblyReference);
+            }
             var code = BuildCode(settings).Replace("\n", "\r\n"); if (!File.Exists(output) || File.ReadAllText(output) != code) File.WriteAllText(output, code, new UTF8Encoding(true));
             if (previousOutput != null && previousOutput != output && !AssetDatabase.DeleteAsset(previousOutput)) throw new IOException("Could not remove the previous Notifications generated output: " + previousOutput);
             var input = BuildInput(settings); if (!File.Exists(Input) || File.ReadAllText(Input) != input) File.WriteAllText(Input, input, new UTF8Encoding(false));

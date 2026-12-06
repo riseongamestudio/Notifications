@@ -18,13 +18,13 @@ Dev game dùng pack để khai lịch nhắc cục bộ và lưu deadline theo s
 |---|---|---|
 | Unity 6000.3 | Unity Hub | Android/iOS Player và Editor |
 | Odin Inspector | Cài từ Asset Store | Authoring và chuẩn gate assembly RiseOn |
-| UI Toolkit (`com.unity.modules.uielements` 1.0.0) | Module Unity theo package.json | Permission stand-in trong Editor |
-| Unity Mobile Notifications 2.5.0 | UPM theo package.json | Native scheduling, quyền, channel, icon, reboot |
-| Bootstrapper 2.0.0 | Registry RiseOn theo package.json | Một NotificationSdk.Boot |
-| Debug 2.0.0 | Registry RiseOn theo package.json | Commands non-Final và contract build |
-| Propositions 2.1.0 | Registry RiseOn theo package.json | Điều kiện rule runtime |
-| Utils 5.0.0 | Registry RiseOn theo package.json | Settings controls và CodeRename |
-| Serializables 2.3.1 | Registry RiseOn theo package.json | Authoring Propositions |
+| `com.unity.modules.uielements` 1.0.0 | Module Unity theo package.json | Permission stand-in trong Editor |
+| `com.unity.mobile.notifications` 2.5.0 | UPM theo package.json | Native scheduling, quyền, channel, icon, reboot |
+| `com.riseon.bootstrapper` 3.0.1 | Registry RiseOn theo package.json | Một NotificationSdk.Boot |
+| `com.riseon.debug` 3.0.0 | Registry RiseOn theo package.json | Commands non-Final và contract build |
+| `com.riseon.propositions` 2.1.1 | Registry RiseOn theo package.json | Điều kiện rule runtime |
+| `com.riseon.utils` 5.1.1 | Registry RiseOn theo package.json | Settings controls và CodeRename |
+| `com.riseon.serializables` 3.0.0 | Registry RiseOn theo package.json | Authoring Propositions |
 
 Dev cài các dependency từ registry theo package.json. Kiểm compile không thay cho nghiệm thu delivery trên thiết bị.
 
@@ -40,7 +40,7 @@ Dev thêm Notifications vào manifest sau khi cấu hình registry, dùng phiên
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications":"1.1.3"}}
+{"dependencies":{"com.riseon.notifications":"1.1.4"}}
 ```
 <!-- /riseon:self-install -->
 
@@ -88,7 +88,15 @@ Pack giữ mọi open Pending theo FIFO khi chưa có listener, kể cả qua re
 
 Dev đổi key: **Preview renames → Refactor reviewed callers → Apply definitions and code**. Preview dùng symbol đã compile, giữ GUID; lỗi/stale dừng trước ghi, không thay text. Revert chỉ trả authoring về snapshot Apply trên máy, không hoàn tác script đã Refactor. Dev kiểm riêng các nhánh `#if`/Player nằm ngoài ngữ cảnh Editor của CodeRename. Bỏ type sẽ hiện usages/bindings; Apply chặn callers hoặc rules còn dùng type đã bỏ.
 
-Tester dùng contribution Notifications trong Debug: Status, Request permission, Open settings, Test notification, Remove reminder, Clear delivered. Test thay desired của loại đã chọn và vẫn phải đưa app ra nền; không có submit tức thì riêng cho test. Final không có commands. Editor inspection phân biệt desired/owned pending/open Pending và nguồn Simulation; inspection không consume open hay evaluate condition thêm.
+Tester mở nhóm Notifications trong Debug: Show status, Request permission, Open settings, Schedule test notification, Remove reminder, Clear delivered. Test thay desired của loại đã chọn và vẫn phải đưa app ra nền; không có submit tức thì riêng cho test. Final không có commands. Editor inspection phân biệt desired/owned pending/open Pending và nguồn Simulation; inspection không consume open hay evaluate condition thêm.
+
+Dev bật Read/Write cho texture icon theo yêu cầu Unity Notifications; small icon vuông từ 48 × 48, large icon vuông từ 192 × 192. Validator chặn binding không export được; nút Enable icon Read/Write là thao tác explicit, không tự sửa importer khi mở trang.
+
+Dev build desktop/WebGL giữ pipeline build bình thường; Notifications Boot ghi một lỗi và trả `NotApplicable` trước khi tạo host/backend native. Dev không cần catalog Notifications cho Player không hỗ trợ. Dev chỉ dùng tính năng nhắc trên Android/iOS hoặc Editor simulation.
+
+Dev chọn assembly game cho code sinh; Apply ghi `Assets/RiseOn/Notifications/Generated/Notifications.g.cs` và asmref có GUID nếu dùng asmdef. Pack chỉ ghi file khi dev bấm Apply. Code sinh có gate `ODIN_INSPECTOR`.
+
+Dev rời trang có thay đổi chưa Apply chọn **Apply definitions and code** hoặc **Discard authoring edits**. Nếu validation hoặc rename chưa hoàn tất, dev giữ edits để sửa hoặc Discard khi có snapshot trên máy. Dev dùng **Revert unapplied authoring** để khôi phục snapshot; thao tác không hoàn tác refactor source hay Unity notification setup.
 
 ## Thành phần
 
@@ -106,5 +114,3 @@ Người nâng phiên bản đọc [CHANGELOG](CHANGELOG.md).
 ## Giấy phép
 
 Người phân phối đọc [MIT](LICENSE.md).
-
-Dev bật Read/Write cho texture icon theo yêu cầu Unity Notifications; small icon vuông từ 48 × 48, large icon vuông từ 192 × 192. Validator chặn binding không export được; nút Enable icon Read/Write là thao tác explicit, không tự sửa importer khi mở trang.

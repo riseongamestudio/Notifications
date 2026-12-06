@@ -4,6 +4,17 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-07
+
+### 1.1.4 (đề xuất)
+
+- Dev cài dependency tối thiểu đã kiểm cùng pack: `com.riseon.bootstrapper` 3.0.1, `com.riseon.debug` 3.0.0, `com.riseon.utils` 5.1.1, `com.riseon.propositions` 2.1.1, `com.riseon.serializables` 3.0.0.
+- Dev build desktop/WebGL không bị validator chặn; Notifications trả NotApplicable và ghi một lỗi khi Boot trên nền tảng không hỗ trợ, không gọi backend native và không đòi catalog trên Player không hỗ trợ.
+- Dev rời trang còn thay đổi chọn Apply hoặc Discard authoring; assembly output chưa hợp lệ vẫn hiện Discard/Keep trước khi thử dựng code; Revert chỉ khôi phục snapshot authoring, không hoàn tác script đã refactor hay Unity notification setup.
+- Dev dùng code sinh có Odin gate; code của assembly tùy chọn nằm trong `Assets/RiseOn/Notifications/Generated/`, nối vào assembly bằng asmref. Dev giữ authoring assets và `.meta`; nếu có file sinh cũ, dev xoá input `Assets/RiseOn/Notifications/Notifications.RiseOnNotificationsGenerator.additionalfile` và output `<thư mục asmdef>/Notifications.Generated/Notifications.g.cs` rồi bấm Apply để tạo lại trong `Assets/RiseOn/Notifications/Generated/`. Tool không tự di chuyển asset khi mở trang.
+- Tester mở nhóm Notifications trong Debug và chọn các lệnh bắt đầu bằng động từ.
+- Người bảo trì chạy test đổi tên trong sandbox có caller khác; test khôi phục mọi file caller đã refactor để không làm hỏng fixture của các pack cùng project.
+
 ## [1.1.3] - 2026-12-05
 
 ### Phụ thuộc

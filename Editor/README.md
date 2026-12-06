@@ -2,7 +2,7 @@
 
 Dev làm việc tại Project Settings > RiseOn > Notifications. Authoring nằm trong `Assets/RiseOn/Notifications/Editor`; mỗi definition có `.meta` riêng. Catalog runtime nằm trong Resources; definition được clone thành subassets, rules remap theo GUID. Boot fields chỉ sửa trong Bootstrapper trên catalog; Apply Notifications giữ cấu hình Boot đã có.
 
-Dev chọn output namespace/assembly của game. Với assembly mặc định, file sinh là `Assets/RiseOn/Notifications/Generated/Notifications.g.cs`; với asmdef dưới Assets, file nằm trong `Notifications.Generated` cạnh asmdef. Apply ghi cùng hash vào catalog/input/type, thứ tự GUID cố định, không timestamp, không ghi lại file code/input không đổi. Đừng sửa file sinh. Source formatter được compile vào Editor và Roslyn DLL; generator kiểm file khớp input, không có refactor bằng regex.
+Dev chọn output namespace/assembly của game. Với assembly mặc định, file sinh là `Assets/RiseOn/Notifications/Generated/Notifications.g.cs`; với asmdef dưới Assets, file vẫn nằm trong `Assets/RiseOn/Notifications/Generated/` và asmref có GUID nối vào assembly được chọn. Apply ghi cùng hash vào catalog/input/type, thứ tự GUID cố định, không timestamp, không ghi lại file code/input không đổi. Đừng sửa file sinh. Source formatter được compile vào Editor và Roslyn DLL; generator kiểm file khớp input, không có refactor bằng regex.
 
 Dev Preview/Refactor trước Apply khi đổi key. CodeRename dùng compile context Editor và chỉ scripts writable trong Assets/embedded packages. Same-assembly callers được resolve từ generated C# trên đĩa. Preview stale hoặc symbol/tool lỗi giữ nguyên nhân; Apply helper kiểm mọi original trước khi ghi tuần tự, không hứa rollback I/O. Bỏ type preview cả script/rule/asset bindings; asset gốc được giữ cho Undo/Revert. Dev tự bỏ/reassign usages còn lại trước Apply.
 
@@ -19,3 +19,5 @@ Dev đổi assembly nhận output qua Apply: tool chỉ gỡ file output cũ khi
 
 
 Người đọc theo chủ đề: [Authoring](Authoring/README.md), [Settings](Settings/README.md), [Setup](Setup/README.md), [Validation](Validation/README.md).
+
+Dev dùng runtime catalog tại `Assets/RiseOn/Notifications/Resources/RiseOnNotificationCatalog.asset`; authoring settings và definition assets ở `Assets/RiseOn/Notifications/Editor/` để không đóng gói dữ liệu chỉ dành Editor vào Player. Dev giữ code sinh và input trong `Assets/RiseOn/Notifications/Generated/`; assembly game tùy chọn nhận code qua asmref có GUID.

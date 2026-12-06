@@ -13,7 +13,7 @@ namespace RiseOn.Notifications.Editor {
     internal sealed class NotificationValidator : IPreprocessBuildWithReport {
         public int callbackOrder => -100;
         public void OnPreprocessBuild(BuildReport report) {
-            if (report.summary.platform is not (BuildTarget.Android or BuildTarget.iOS)) throw new BuildFailedException("Notifications supports Android and iOS Players only.");
+            if (report.summary.platform is not (BuildTarget.Android or BuildTarget.iOS)) return;
             if (EditorUserBuildSettings.activeBuildTarget != report.summary.platform) throw new BuildFailedException("Switch the Editor active build target to " + report.summary.platform + " before building Notifications. Unity Mobile Notifications compiles its native export processor only for the active platform; batchmode must use -buildTarget " + report.summary.platform + ".");
             Validate(true);
         }

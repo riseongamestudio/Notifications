@@ -56,17 +56,37 @@ namespace RiseOn.Notifications {
     }
     internal enum NotificationStage { Initialize }
     public sealed class Notification : BootStep {
-        internal Notification() { }
+        private static bool unsupportedReported;
+        private readonly BootStepSettings defaultSettings = new();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetUnsupported() { unsupportedReported = false; }
+        internal Notification() { defaultSettings.Stages.Add(new(nameof(NotificationStage.Initialize), "Preparing reminders")); }
         public override bool CanRetry => true;
         public override Task<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
             if (action is not BootAction.Retry) throw new InvalidOperationException("Notifications supports Retry recovery only.");
             return ExecuteAsync(context, token);
         }
-        public override BootStepSettings Settings => NotificationSettings.Current.boot;
-        public override UnityEngine.Object SettingsOwner => NotificationSettings.Current;
+        public override BootStepSettings Settings {
+            get {
+                if (!NotificationPlatform.Supports(Application.platform)) return defaultSettings;
+                var settings = Resources.Load<NotificationSettings>(NotificationSettings.ResourceName);
+                return settings == null ? defaultSettings : settings.boot;
+            }
+        }
+        public override UnityEngine.Object SettingsOwner {
+            get {
+                if (NotificationPlatform.Supports(Application.platform)) return Resources.Load<NotificationSettings>(NotificationSettings.ResourceName);
+                return null;
+            }
+        }
         public override void Declare(BootDeclaration declaration) { declaration.Stages<NotificationStage>(); }
         public override async Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             context.Begin(NotificationStage.Initialize);
+            if (!NotificationPlatform.Supports(Application.platform)) {
+                const string reason = "Notifications is unsupported on this platform; use Android, iOS, or Editor simulation.";
+                if (!unsupportedReported) { unsupportedReported = true; UnityEngine.Debug.LogError(reason); }
+                return BootResult.NotApplicable(reason);
+            }
             try { await NotificationSdk.Initialize(token); return BootResult.Succeeded("Notifications ledger and backend initialized"); }
             catch (OperationCanceledException) { throw; }
             catch (Exception error) { return BootResult.Failed(new BootFailure("Notifications", "Initialize", "Initialize", "Notifications failed", error.Message, new[] { BootAction.Retry }, exception: error)); }

@@ -9,7 +9,10 @@ using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
 namespace RiseOn.Notifications.Editor {
+    [InitializeOnLoad]
     internal static class NotificationSettingsProvider {
+        private static bool reloading;
+        static NotificationSettingsProvider() { AssemblyReloadEvents.beforeAssemblyReload += () => reloading = true; }
         internal const string Page = "Project/RiseOn/Notifications";
         private static readonly SettingsTree projectTree = new(), dataTree = new();
         private static readonly Dictionary<NotificationDefinition, SettingsTree> definitionTrees = new();
@@ -22,10 +25,26 @@ namespace RiseOn.Notifications.Editor {
         private static void Open() { SettingsService.OpenProjectSettings(Page); }
         [SettingsProvider]
         private static SettingsProvider Create() {
-            return new(Page, SettingsScope.Project) { guiHandler = _ => Draw(), deactivateHandler = Dispose, keywords = new[] { "reminder", "notification", "permission", "schedule", "channel", "icon", "Opened" } };
+            return new(Page, SettingsScope.Project) { guiHandler = _ => Draw(), deactivateHandler = () => Leave(EditorUtility.DisplayDialog), keywords = new[] { "reminder", "notification", "permission", "schedule", "channel", "icon", "Opened" } };
+        }
+        internal static void Leave(Func<string, string, string, string, bool> confirm) {
+            try {
+                var settings = NotificationProjectSettings.Find();
+                if (reloading || settings == null) return;
+                var valid = NotificationValidator.Issues(settings, false).Length is 0;
+                if (valid && NotificationCompiler.IsApplied(settings)) return;
+                const string message = "Apply writes the notification catalog and generated code. Discard restores the last applied authoring snapshot. Neither action undoes refactored scripts or Unity notification setup.";
+                var canDiscard = File.Exists(NotificationCompiler.Snapshot);
+                var canApply = valid && (NotificationCompiler.Renames(settings).Count is 0 || File.Exists(NotificationCompiler.Refactored) && File.ReadAllText(NotificationCompiler.Refactored) == NotificationCompiler.Hash(settings));
+                if (!canApply) {
+                    if (canDiscard && confirm("Unapplied Notifications edits", message + " Resolve validation or preview and refactor renamed callers before Apply.", "Discard authoring edits", "Keep authoring edits")) Run(() => NotificationCompiler.Revert(settings), repaint: false);
+                    else if (!canDiscard) confirm("Unapplied Notifications edits", "No applied snapshot is available. Keep the edits and resolve validation or refactor renamed callers before Apply.", "Keep authoring edits", "");
+                } else if (confirm("Unapplied Notifications edits", message + (canDiscard ? "" : " No applied snapshot is available to discard."), "Apply definitions and code", canDiscard ? "Discard authoring edits" : "Keep authoring edits")) Run(() => NotificationCompiler.Apply(settings), repaint: false);
+                else if (canDiscard) Run(() => NotificationCompiler.Revert(settings), repaint: false);
+            } finally { Dispose(); }
         }
         internal static void Dispose() { projectTree.Dispose(); dataTree.Dispose(); foreach (var tree in definitionTrees.Values) tree.Dispose(); definitionTrees.Clear(); }
-        private static void Run(Action action) { try { action(); error = null; } catch (Exception exception) { error = exception.Message; UnityEngine.Debug.LogException(exception); } RepaintUtils.Request(); }
+        private static void Run(Action action, bool repaint = true) { try { action(); error = null; } catch (Exception exception) { error = exception.Message; UnityEngine.Debug.LogException(exception); } if (repaint) RepaintUtils.Request(); }
         internal static void Draw() {
             using var page = SettingsPage.Begin();
             NotificationProjectSettings settings;
@@ -44,7 +63,9 @@ namespace RiseOn.Notifications.Editor {
             try { applied = NotificationCompiler.IsApplied(settings); } catch (Exception exception) { applied = false; EditorGUILayout.HelpBox(exception.Message, MessageType.Error); }
             EditorGUILayout.HelpBox(applied ? "Applied. No rules or desired entries means no reminders. Each new type starts enabled." : "Authoring has unapplied changes. Preview and Refactor changed keys before Apply.", applied ? MessageType.Info : MessageType.Warning);
             if (GUILayout.Button("Apply definitions and code")) Run(() => NotificationCompiler.Apply(settings));
-            if (GUILayout.Button("Revert authoring")) Run(() => NotificationCompiler.Revert(settings));
+            if (GUILayout.Button("Revert unapplied authoring")) Run(() => {
+                if (EditorUtility.DisplayDialog("Revert unapplied authoring", "Restore the last applied authoring snapshot. Refactored scripts, generated code, and Unity notification setup remain unchanged.", "Revert unapplied authoring", "Keep authoring edits")) NotificationCompiler.Revert(settings);
+            });
             if (File.Exists(NotificationCompiler.Input) && GUILayout.Button("Show generated input")) EditorGUIUtility.PingObject(AssetDatabase.LoadMainAssetAtPath(NotificationCompiler.Input));
             using (var section = new Section("Notifications", "Definitions keep their .meta identity when renamed or moved. Removing a type first previews callers and bindings.", buttons: 1, padded: false)) {
                 if (section.Button(0, SdfIconType.Plus, "Create a notification type")) Run(() => settings.Add());
