@@ -57,28 +57,15 @@ namespace RiseOn.Notifications {
     internal enum NotificationStage { Initialize }
     public sealed class Notification : BootStep {
         private static bool unsupportedReported;
-        private readonly BootStepSettings defaultSettings = new();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetUnsupported() { unsupportedReported = false; }
-        internal Notification() { defaultSettings.Stages.Add(new(nameof(NotificationStage.Initialize), "Preparing reminders")); }
+        internal Notification() { }
         public override bool CanRetry => true;
         public override Task<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
             if (action is not BootAction.Retry) throw new InvalidOperationException("Notifications supports Retry recovery only.");
             return ExecuteAsync(context, token);
         }
-        public override BootStepSettings Settings {
-            get {
-                if (!NotificationPlatform.Supports(Application.platform)) return defaultSettings;
-                var settings = Resources.Load<NotificationSettings>(NotificationSettings.ResourceName);
-                return settings == null ? defaultSettings : settings.boot;
-            }
-        }
-        public override UnityEngine.Object SettingsOwner {
-            get {
-                if (NotificationPlatform.Supports(Application.platform)) return Resources.Load<NotificationSettings>(NotificationSettings.ResourceName);
-                return null;
-            }
-        }
+        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings(); value.Stages.Add(new(nameof(NotificationStage.Initialize), "Preparing reminders")); return value; }
         public override void Declare(BootDeclaration declaration) { declaration.Stages<NotificationStage>(); }
         public override async Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             context.Begin(NotificationStage.Initialize);

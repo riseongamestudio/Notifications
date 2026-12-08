@@ -8,7 +8,6 @@ using UnityEngine;
 namespace RiseOn.Notifications {
     internal sealed class NotificationSettings : ScriptableObject {
         internal const string ResourceName = "RiseOnNotificationCatalog";
-        [SerializeField, HideInInspector] internal BootStepSettings boot = CreateBoot();
         [SerializeField] internal bool autoRequestPermissionOnAppOpen = true;
         [SerializeField] internal int editorPermissionSortingOrder = 31600;
         [SerializeField, MinValue(0)] internal float minimumSessionDuration;
@@ -17,7 +16,6 @@ namespace RiseOn.Notifications {
         [SerializeField] internal List<NotificationRule> rules = new();
         [SerializeField, HideInInspector] internal string hash;
         internal static NotificationSettings Current => Resources.Load<NotificationSettings>(ResourceName) ?? throw new InvalidOperationException("Create and Apply Notifications settings in Project Settings > RiseOn > Notifications.");
-        private static BootStepSettings CreateBoot() { var value = new BootStepSettings(); value.Stages.Add(new(nameof(NotificationStage.Initialize), "Preparing reminders")); return value; }
     }
     internal enum NotificationRuleKind { Duration, CalendarDay, DailySlots }
     [Serializable, InlineProperty, HideReferenceObjectPicker]

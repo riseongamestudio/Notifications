@@ -98,8 +98,8 @@ namespace RiseOn.Notifications.Editor {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Catalog)); AssetDatabase.Refresh();
             var catalog = AssetDatabase.LoadAssetAtPath<NotificationSettings>(Catalog);
             if (catalog == null) { catalog = ScriptableObject.CreateInstance<NotificationSettings>(); AssetDatabase.CreateAsset(catalog, Catalog); }
-            Undo.RecordObject(catalog, "Apply Notifications catalog"); var boot = JsonUtility.FromJson<RiseOn.Bootstrapper.BootStepSettings>(JsonUtility.ToJson(catalog.boot));
-            EditorUtility.CopySerialized(settings.data, catalog); catalog.boot = boot;
+            Undo.RecordObject(catalog, "Apply Notifications catalog");
+            EditorUtility.CopySerialized(settings.data, catalog);
             var existing = AssetDatabase.LoadAllAssetsAtPath(Catalog).OfType<NotificationDefinition>().ToDictionary(x => x.guid);
             catalog.definitions = settings.data.definitions.OrderBy(x => x.guid, StringComparer.Ordinal).Select(source => {
                 if (!existing.TryGetValue(source.guid, out var target)) { target = ScriptableObject.CreateInstance<NotificationDefinition>(); AssetDatabase.AddObjectToAsset(target, catalog); }

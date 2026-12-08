@@ -20,11 +20,11 @@ Dev game dùng pack để khai lịch nhắc cục bộ và lưu deadline theo s
 | Odin Inspector | Cài từ Asset Store | Authoring và chuẩn gate assembly RiseOn |
 | `com.unity.modules.uielements` 1.0.0 | Module Unity theo package.json | Permission stand-in trong Editor |
 | `com.unity.mobile.notifications` 2.5.0 | UPM theo package.json | Native scheduling, quyền, channel, icon, reboot |
-| `com.riseon.bootstrapper` 3.0.1 | Registry RiseOn theo package.json | Một NotificationSdk.Boot |
-| `com.riseon.debug` 3.0.0 | Registry RiseOn theo package.json | Commands non-Final và contract build |
+| `com.riseon.bootstrapper` 4.0.0 | Registry RiseOn theo package.json | Một NotificationSdk.Boot |
+| `com.riseon.debug` 3.0.1 | Registry RiseOn theo package.json | Commands non-Final và contract build |
 | `com.riseon.propositions` 2.1.1 | Registry RiseOn theo package.json | Điều kiện rule runtime |
-| `com.riseon.utils` 5.1.1 | Registry RiseOn theo package.json | Settings controls và CodeRename |
-| `com.riseon.serializables` 3.0.0 | Registry RiseOn theo package.json | Authoring Propositions |
+| `com.riseon.utils` 6.0.0 | Registry RiseOn theo package.json | Settings controls và CodeRename |
+| `com.riseon.serializables` 3.0.1 | Registry RiseOn theo package.json | Authoring Propositions |
 
 Dev cài các dependency từ registry theo package.json. Kiểm compile không thay cho nghiệm thu delivery trên thiết bị.
 
@@ -110,6 +110,12 @@ Dev rời trang có thay đổi chưa Apply chọn **Apply definitions and code*
 ## Lịch sử thay đổi
 
 Người nâng phiên bản đọc [CHANGELOG](CHANGELOG.md).
+
+## Profile khởi động
+
+Dev cấu hình bật/tắt, chặn/nền, predecessor, weight, text, action lỗi và ngưỡng chậm trong **Project Settings > RiseOn > Bootstrapper**, theo từng profile. Pack chỉ khai `CreateDefaults()` và dependency bắt buộc; settings nghiệp vụ vẫn thuộc pack này.
+
+Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi Apply profile keys; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
 
 ## Giấy phép
 

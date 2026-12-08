@@ -4,6 +4,14 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+- Người bảo trì kiểm rename bằng namespace của type Notifications đã compile, thay vì yêu cầu fixture luôn dùng một namespace cố định.
+
+
+### Thay đổi
+
+- Dev cấu hình lịch boot theo profile của Bootstrapper 4.0.0; pack khai mặc định qua `CreateDefaults()` và giữ cấu hình nghiệp vụ riêng.
+- Consumer nhận lỗi rõ khi chờ trước kích hoạt hoặc khi profile tắt step; dependency RiseOn khớp các version đã kiểm trong sandbox local.
+
 ## [1.1.4] - 2026-12-07
 
 ### 1.1.4 (đề xuất)

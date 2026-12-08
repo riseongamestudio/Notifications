@@ -13,8 +13,7 @@ namespace RiseOn.Notifications.Tests {
             NotificationSdk.Reset();
             Assert.That(AssetDatabase.MoveAsset(NotificationCompiler.Catalog, held), Is.Empty);
             try {
-                Assert.That(NotificationSdk.Boot.Settings, Is.Not.Null);
-                Assert.That(NotificationSdk.Boot.SettingsOwner, Is.Null);
+                Assert.That(NotificationSdk.Boot.CreateDefaults(), Is.Not.Null);
                 Assert.That(NotificationSdk.Snapshot, Is.Null);
                 Assert.Throws<InvalidOperationException>(() => _ = NotificationSettings.Current);
             } finally { Assert.That(AssetDatabase.MoveAsset(held, NotificationCompiler.Catalog), Is.Empty); }
@@ -90,12 +89,13 @@ namespace RiseOn.Notifications.Tests {
                 Assert.That(NotificationCompiler.OutputPath(settings), Is.EqualTo("Assets/RiseOn/Notifications/Generated/Notifications.g.cs"));
             } finally { settings.outputAssembly = previous; AssetDatabase.DeleteAsset(folder); }
         }
-        [Test] public void ApplyPreservesBootFieldsOwnedByBootstrapperPage() {
-            var settings = NotificationProjectSettings.Find(); var catalog = AssetDatabase.LoadAssetAtPath<NotificationSettings>(NotificationCompiler.Catalog); var weight = catalog.boot.Weight; var auto = settings.data.autoRequestPermissionOnAppOpen;
-            catalog.boot.Weight = 3; settings.data.autoRequestPermissionOnAppOpen = !auto;
-            try { NotificationCompiler.Apply(settings); Assert.That(catalog.boot.Weight, Is.EqualTo(3)); }
-            finally { settings.data.autoRequestPermissionOnAppOpen = auto; NotificationCompiler.Apply(settings); catalog.boot.Weight = weight; EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssetIfDirty(catalog); }
+        [Test] public void ApplyUpdatesBusinessCatalogWithoutOwningBootScheduling() {
+            var settings = NotificationProjectSettings.Find(); var auto = settings.data.autoRequestPermissionOnAppOpen;
+            settings.data.autoRequestPermissionOnAppOpen = !auto;
+            try { NotificationCompiler.Apply(settings); Assert.That(NotificationSettings.Current.autoRequestPermissionOnAppOpen, Is.EqualTo(!auto)); }
+            finally { settings.data.autoRequestPermissionOnAppOpen = auto; NotificationCompiler.Apply(settings); }
         }
+
         [Test] public void FreshSettingsAndMissingNewPermissionFieldDefaultToTrue() {
             var fresh = ScriptableObject.CreateInstance<NotificationSettings>();
             try { Assert.That(fresh.autoRequestPermissionOnAppOpen, Is.True); EditorJsonUtility.FromJsonOverwrite("{}", fresh); Assert.That(fresh.autoRequestPermissionOnAppOpen, Is.True); }
@@ -138,8 +138,8 @@ namespace RiseOn.Notifications.Tests {
         }
         [Test] public void RenamePreviewUsesCompiledSymbolAndRejectsStaleCallers() {
             var settings = NotificationProjectSettings.Find(); var key = settings.data.definitions[0].key; var type = NotificationCompiler.OutputType(settings);
-            var path = "Assets/NotificationsRenameProbe.cs"; var original = "using Alias = NotificationFixture.Notifications; using static NotificationFixture.Notifications; class NotificationsRenameProbe { object A = Alias." + key + "; object B = " + key + "; string C = nameof(Alias." + key + "); string Literal = \"" + key + "\"; }";
-            original += "\n/// <see cref=\"NotificationFixture.Notifications." + key + "\"/>\nclass DocumentedProbe {}\nnamespace Other { class Notifications { public static object " + key + "; } }\nclass OtherProbe { object Value = Other.Notifications." + key + "; }";
+            var path = "Assets/NotificationsRenameProbe.cs"; var original = "using Alias = global::" + type.FullName + "; using static global::" + type.FullName + "; class NotificationsRenameProbe { object A = Alias." + key + "; object B = " + key + "; string C = nameof(Alias." + key + "); string Literal = \"" + key + "\"; }";
+            original += "\n/// <see cref=\"" + type.FullName + "." + key + "\"/>\nclass DocumentedProbe {}\nnamespace Other { class Notifications { public static object " + key + "; } }\nclass OtherProbe { object Value = Other.Notifications." + key + "; }";
             File.WriteAllText(path, original); AssetDatabase.ImportAsset(path);
             var originals = new System.Collections.Generic.Dictionary<string, byte[]>();
             try {
@@ -147,7 +147,7 @@ namespace RiseOn.Notifications.Tests {
                 foreach (var caller in plan.Paths) originals[caller] = File.ReadAllBytes(caller);
                 CodeRename.Apply(plan);
                 var changed = File.ReadAllText(path); Assert.That(changed.Contains("Alias.RenamedReminder"), Is.True); Assert.That(changed.Contains("nameof(Alias.RenamedReminder)"), Is.True); Assert.That(changed.Contains("string Literal = \"" + key + "\""), Is.True);
-                Assert.That(changed.Contains("cref=\"NotificationFixture.Notifications.RenamedReminder\""), Is.True);
+                Assert.That(changed.Contains("cref=\"" + type.FullName + ".RenamedReminder\""), Is.True);
                 Assert.That(changed.Contains("Other.Notifications." + key), Is.True);
                 File.WriteAllText(path, original + " // caller changed"); Assert.Throws<InvalidOperationException>(() => CodeRename.Apply(plan)); Assert.That(File.ReadAllText(path).Contains("RenamedReminder"), Is.False);
             } finally { foreach (var caller in originals) File.WriteAllBytes(caller.Key, caller.Value); AssetDatabase.DeleteAsset(path); }
