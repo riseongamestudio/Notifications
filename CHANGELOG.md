@@ -4,6 +4,8 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-08
+
 - Người bảo trì kiểm rename bằng namespace của type Notifications đã compile, thay vì yêu cầu fixture luôn dùng một namespace cố định.
 
 
