@@ -81,6 +81,7 @@ namespace RiseOn.Notifications {
             var current = EditorGUIUtility.isProSkin;
             if (dark == current) return;
             dark = current;
+            RiseOn.Utils.UIToolkitTheme.Apply(overlay, current);
             overlay.EnableInClassList("dark", current);
         }
 

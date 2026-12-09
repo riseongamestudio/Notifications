@@ -16,7 +16,7 @@ Opened giữ Pending trước cleanup, dispatch FIFO khi ready+có listener, per
 
 [Về README](../README.md)
 
-Dev xóa một definition khỏi catalog đã Apply sẽ nghỉ lời nhắc desired của GUID ấy ở lần restore/prune tiếp theo; Snapshot ghi Removed sau khi persist. Preference, native ownership mapping và dedup vẫn giữ cho cleanup/open. Open Pending của definition đã bị bỏ được giữ với UnknownDefinition và không route. Payload malformed/unsupported/unknown nhận diagnostic, giữ bằng chứng native và không chặn readiness; lỗi query hoặc persist thật vẫn theo Boot/lifecycle failure contract.
+Dev xóa một definition khỏi catalog đã Apply definitions and code sẽ nghỉ lời nhắc desired của GUID ấy ở lần restore/prune tiếp theo; Snapshot ghi Removed sau khi persist. Preference, native ownership mapping và dedup vẫn giữ cho cleanup/open. Open Pending của definition đã bị bỏ được giữ với UnknownDefinition và không route. Payload malformed/unsupported/unknown nhận diagnostic, giữ bằng chứng native và không chặn readiness; lỗi query hoặc persist thật vẫn theo Boot/lifecycle failure contract.
 
 
 Người đọc theo chủ đề: [Types](Types/README.md), [Content](Content/README.md), [Settings](Settings/README.md), [Schedule](Schedule/README.md), [Service](Service/README.md), [State](State/README.md), [Open](Open/README.md), [Platforms](Platforms/README.md), [Debug](Debug/README.md).

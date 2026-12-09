@@ -4,6 +4,10 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-09
+
+- Dev đọc heading lịch sử của bản đã phát hành không còn nhãn đề xuất.
+
 ## [2.0.0] - 2026-12-08
 
 - Người bảo trì kiểm rename bằng namespace của type Notifications đã compile, thay vì yêu cầu fixture luôn dùng một namespace cố định.
@@ -16,7 +20,7 @@ Người nâng phiên bản đọc các thay đổi theo Keep a Changelog.
 
 ## [1.1.4] - 2026-12-07
 
-### 1.1.4 (đề xuất)
+### 1.1.4
 
 - Dev cài dependency tối thiểu đã kiểm cùng pack: `com.riseon.bootstrapper` 3.0.1, `com.riseon.debug` 3.0.0, `com.riseon.utils` 5.1.1, `com.riseon.propositions` 2.1.1, `com.riseon.serializables` 3.0.0.
 - Dev build desktop/WebGL không bị validator chặn; Notifications trả NotApplicable và ghi một lỗi khi Boot trên nền tảng không hỗ trợ, không gọi backend native và không đòi catalog trên Player không hỗ trợ.

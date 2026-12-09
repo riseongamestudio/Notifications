@@ -23,7 +23,7 @@ Dev game dùng pack để khai lịch nhắc cục bộ và lưu deadline theo s
 | `com.riseon.bootstrapper` 4.0.0 | Registry RiseOn theo package.json | Một NotificationSdk.Boot |
 | `com.riseon.debug` 3.0.1 | Registry RiseOn theo package.json | Commands non-Final và contract build |
 | `com.riseon.propositions` 2.1.1 | Registry RiseOn theo package.json | Điều kiện rule runtime |
-| `com.riseon.utils` 6.0.0 | Registry RiseOn theo package.json | Settings controls và CodeRename |
+| `com.riseon.utils` 6.1.0 | Registry RiseOn theo package.json | Settings controls và CodeRename |
 | `com.riseon.serializables` 3.0.1 | Registry RiseOn theo package.json | Authoring Propositions |
 
 Dev cài các dependency từ registry theo package.json. Kiểm compile không thay cho nghiệm thu delivery trên thiết bị.
@@ -40,7 +40,7 @@ Dev thêm Notifications vào manifest sau khi cấu hình registry, dùng phiên
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications":"2.0.0"}}
+{"dependencies":{"com.riseon.notifications":"2.0.1"}}
 ```
 <!-- /riseon:self-install -->
 
@@ -48,16 +48,16 @@ Dev dùng checkout local: `"com.riseon.notifications": "file:D:/Unity/Projects/N
 
 ## Tổng quan
 
-Dev khai loại và nội dung tại **Project Settings > RiseOn > Notifications**, thêm rules nếu cần, rồi Apply. Mỗi definition có GUID `.meta`; đổi key/di chuyển asset không đổi preference hoặc lời nhắc đã lưu. Apply ghi catalog runtime, generated input và `Notifications.g.cs` vào assembly game đã chọn. File C# có sẵn trên đĩa để Utils CodeRename thấy cả callers trong cùng assembly; formatter dùng chung với Roslyn DLL. Mở trang, import, Play và build chỉ kiểm tra, không tự Apply.
+Dev khai loại và nội dung tại **Project Settings > RiseOn > Notifications**, thêm rules nếu cần, rồi Apply definitions and code. Mỗi definition có GUID `.meta`; đổi key/di chuyển asset không đổi preference hoặc lời nhắc đã lưu. Apply definitions and code ghi catalog runtime, generated input và `Notifications.g.cs` vào assembly game đã chọn. File C# có sẵn trên đĩa để Utils CodeRename thấy cả callers trong cùng assembly; formatter dùng chung với Roslyn DLL. Mở trang, import, Play và build chỉ kiểm tra, không tự Apply definitions and code.
 
 Mỗi rule dùng offsets theo duration, calendar ngày +N với slots, hoặc N daily slots có lead time. Condition Propositions trống ở gốc là luôn đúng; leaf của game phải đọc state đã load, thuần và đồng bộ. Pack evaluate một lần/rule/lần dựng plan nền. Rule false không hủy desired reminder cùng loại; game gọi RemoveReminder khi state hết cần nhắc. Pack không có manager, quiet hours, infinite repeat, badge counter hoặc route/Analytics tự động.
 
 ## Hướng dẫn nhanh
 
-1. Dev bấm Create settings, thêm type (ví dụ `EnergyFull`), nhập title/body và chọn namespace/assembly game trước Apply. Danh sách rỗng không tự tạo campaign.
+1. Dev bấm Create settings, thêm type (ví dụ `EnergyFull`), nhập title/body và chọn namespace/assembly game trước Apply definitions and code. Danh sách rỗng không tự tạo campaign.
 2. Dev thêm rules/Condition tùy policy. Variants của từng type độc lập; nguồn content tùy chỉnh kế thừa `NotificationContentSource.Resolve()`.
 3. Dev gán small icon Android typed asset (alpha silhouette); large icon tùy chọn. Bấm **Apply local notification setup** để tắt Unity iOS launch authorization, bật Android reschedule và dùng inexact. Nút không đổi push capability/remote registration.
-4. Dev Apply definitions/code, đợi compile, rồi cấu hình graph trong **RiseOn > Bootstrapper** để state game đã load trước khi rule được evaluate lúc ra nền. `NotificationSdk.Boot` là đường init duy nhất.
+4. Dev Apply definitions and code, đợi compile, rồi cấu hình graph trong **RiseOn > Bootstrapper** để state game đã load trước khi rule được evaluate lúc ra nền. `NotificationSdk.Boot` là đường init duy nhất.
 5. Dev nối SDK ở nơi state/deadline/eligibility thực sự đổi:
 
 ```csharp
@@ -86,7 +86,7 @@ NotificationSdk.Opened -= OnNotificationOpened;
 
 Pack giữ mọi open Pending theo FIFO khi chưa có listener, kể cả qua restart; warm response tự phát, không cần hỏi SDK hoặc đăng ký lại theo resume. Mỗi lượt phát lấy snapshot các handler, lỗi handler được ghi và không retry tự động. Dấu dedup theo occurrence giữ A→B→A. **Crash sau callback nhưng trước commit Dispatched có thể giao lại sau restart**; side effect quan trọng của game cần idempotency theo `context.Occurrence`. Pack không cung cấp pull/ack API hay khẳng định exactly-once tại biên crash ấy.
 
-Dev đổi key: **Preview renames → Refactor reviewed callers → Apply definitions and code**. Preview dùng symbol đã compile, giữ GUID; lỗi/stale dừng trước ghi, không thay text. Revert chỉ trả authoring về snapshot Apply trên máy, không hoàn tác script đã Refactor. Dev kiểm riêng các nhánh `#if`/Player nằm ngoài ngữ cảnh Editor của CodeRename. Bỏ type sẽ hiện usages/bindings; Apply chặn callers hoặc rules còn dùng type đã bỏ.
+Dev đổi key: **Preview renames → Refactor reviewed callers → Apply definitions and code**. Preview renames dùng symbol đã compile, giữ GUID; lỗi/stale dừng trước ghi, không thay text. Revert unapplied authoring chỉ trả authoring về snapshot Apply definitions and code trên máy, không hoàn tác script đã Refactor reviewed callers. Dev kiểm riêng các nhánh `#if`/Player nằm ngoài ngữ cảnh Editor của CodeRename. Bỏ type sẽ hiện usages/bindings; Apply definitions and code chặn callers hoặc rules còn dùng type đã bỏ.
 
 Tester mở nhóm Notifications trong Debug: Show status, Request permission, Open settings, Schedule test notification, Remove reminder, Clear delivered. Test thay desired của loại đã chọn và vẫn phải đưa app ra nền; không có submit tức thì riêng cho test. Final không có commands. Editor inspection phân biệt desired/owned pending/open Pending và nguồn Simulation; inspection không consume open hay evaluate condition thêm.
 
@@ -94,16 +94,16 @@ Dev bật Read/Write cho texture icon theo yêu cầu Unity Notifications; small
 
 Dev build desktop/WebGL giữ pipeline build bình thường; Notifications Boot ghi một lỗi và trả `NotApplicable` trước khi tạo host/backend native. Dev không cần catalog Notifications cho Player không hỗ trợ. Dev chỉ dùng tính năng nhắc trên Android/iOS hoặc Editor simulation.
 
-Dev chọn assembly game cho code sinh; Apply ghi `Assets/RiseOn/Notifications/Generated/Notifications.g.cs` và asmref có GUID nếu dùng asmdef. Pack chỉ ghi file khi dev bấm Apply. Code sinh có gate `ODIN_INSPECTOR`.
+Dev chọn assembly game cho code sinh; Apply definitions and code ghi `Assets/RiseOn/Notifications/Generated/Notifications.g.cs` và asmref có GUID nếu dùng asmdef. Pack chỉ ghi file khi dev bấm Apply definitions and code. Code sinh có gate `ODIN_INSPECTOR`.
 
-Dev rời trang có thay đổi chưa Apply chọn **Apply definitions and code** hoặc **Discard authoring edits**. Nếu validation hoặc rename chưa hoàn tất, dev giữ edits để sửa hoặc Discard khi có snapshot trên máy. Dev dùng **Revert unapplied authoring** để khôi phục snapshot; thao tác không hoàn tác refactor source hay Unity notification setup.
+Dev rời trang có thay đổi chưa Apply definitions and code chọn **Apply definitions and code** hoặc **Discard authoring edits**. Nếu validation hoặc rename chưa hoàn tất, dev giữ edits để sửa hoặc Discard authoring edits khi có snapshot trên máy. Dev dùng **Revert unapplied authoring** để khôi phục snapshot; thao tác không hoàn tác refactor source hay Unity notification setup.
 
 ## Thành phần
 
 | Thành phần | Người đọc / hướng dẫn |
 |---|---|
 | [Runtime](Runtime/README.md) | Dev game: lifetime, kết quả, ownership và giới hạn OS |
-| [Editor](Editor/README.md) | Dev authoring: Apply, đổi tên, setup, validation |
+| [Editor](Editor/README.md) | Dev authoring: Apply definitions and code, đổi tên, setup, validation |
 | [Tests](Tests/README.md) | Người kiểm: batchmode cô lập và bảng phủ test |
 | [Generator~](https://github.com/riseongamestudio/Notifications/blob/v1.1.2/Generator~/README.md) | Người bảo trì: build DLL và diagnostic NTF100 |
 
