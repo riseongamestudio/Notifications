@@ -22,30 +22,99 @@ namespace RiseOn.Notifications.Editor {
             using var sha = SHA256.Create(); return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(Canonical(settings)))).Replace("-", "").ToLowerInvariant();
         }
         internal static string Canonical(NotificationProjectSettings settings) {
-            var visited = new HashSet<string>();
-            var text = new StringBuilder(settings.outputNamespace + "|" + settings.outputAssembly + "|" + settings.data.autoRequestPermissionOnAppOpen + "|" + settings.data.minimumSessionDuration.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "|" + settings.data.editorPermissionSortingOrder + "|" + settings.data.channelName + "|" + settings.data.channelDescription);
-            // Serialized properties preserve object GUIDs rather than session-dependent instance IDs.
-            foreach (var definition in settings.data.definitions.Where(x => x != null).OrderBy(x => x.guid, StringComparer.Ordinal)) Append(new SerializedObject(definition), text, visited);
-            var serialized = new SerializedObject(settings.data); var rules = serialized.FindProperty("rules");
-            foreach (var i in Enumerable.Range(0, rules.arraySize).OrderBy(i => rules.GetArrayElementAtIndex(i).FindPropertyRelative("id").stringValue, StringComparer.Ordinal)) AppendProperty(rules.GetArrayElementAtIndex(i), text, visited);
-            return text.ToString();
-            static void Append(SerializedObject value, StringBuilder text, HashSet<string> visited) { var it = value.GetIterator(); if (it.Next(true)) do { if (it.name is not "m_Script") AppendProperty(it, text, visited); } while (it.Next(false)); }
-            static void AppendProperty(SerializedProperty property, StringBuilder text, HashSet<string> visited) {
-                text.Append('|').Append(property.name.StartsWith("data[", StringComparison.Ordinal) ? "item" : property.name).Append(':').Append(property.type);
-                if (property.propertyType is SerializedPropertyType.ObjectReference) { var reference = property.objectReferenceValue; if (reference != null) { AssetDatabase.TryGetGUIDAndLocalFileIdentifier(reference, out var guid, out long id); text.Append(guid).Append(':').Append(id); } }
-                else if (property.propertyType is SerializedPropertyType.ManagedReference) text.Append(property.managedReferenceFullTypename);
-                else if (!property.hasChildren) text.Append(property.propertyType switch { SerializedPropertyType.String => property.stringValue, SerializedPropertyType.Boolean => property.boolValue.ToString(), SerializedPropertyType.Integer or SerializedPropertyType.Enum => property.longValue.ToString(), SerializedPropertyType.Float => property.doubleValue.ToString("R", System.Globalization.CultureInfo.InvariantCulture), _ => property.propertyType.ToString() });
-                if (!property.hasChildren) return;
-                string referenceId = null;
-                if (property.propertyType is SerializedPropertyType.ManagedReference) {
-                    referenceId = property.serializedObject.targetObject.GetInstanceID() + ":" + property.managedReferenceId;
-                    if (!visited.Add(referenceId)) { text.Append("|cycle"); return; }
-                }
-                var child = property.Copy();
-                if (child.Next(true)) while (child.depth > property.depth) { AppendProperty(child, text, visited); if (!child.Next(false)) break; }
-                if (referenceId != null) visited.Remove(referenceId);
+            var text = new StringBuilder("Notifications:2{");
+            using var project = new SerializedObject(settings);
+            AppendProperty(project.FindProperty("outputNamespace"), text, new());
+            AppendProperty(project.FindProperty("outputAssembly"), text, new());
+            using var data = new SerializedObject(settings.data);
+            var property = data.GetIterator();
+            if (property.Next(true)) do {
+                if (property.name.StartsWith("m_", StringComparison.Ordinal) || property.name is "hash" or "definitions" or "rules") continue;
+                AppendProperty(property, text, new());
+            } while (property.Next(false));
+            text.Append("|definitions[").Append(settings.data.definitions.Count).Append(']');
+            foreach (var definition in settings.data.definitions.Where(x => x != null).OrderBy(x => x.guid, StringComparer.Ordinal)) {
+                using var serialized = new SerializedObject(definition);
+                var field = serialized.GetIterator(); text.Append('{');
+                if (field.Next(true)) do { if (!field.name.StartsWith("m_", StringComparison.Ordinal)) AppendProperty(field, text, new()); } while (field.Next(false));
+                text.Append('}');
             }
+            var rules = data.FindProperty("rules"); text.Append("|rules[").Append(rules.arraySize).Append(']');
+            foreach (var i in Enumerable.Range(0, rules.arraySize).OrderBy(i => rules.GetArrayElementAtIndex(i).FindPropertyRelative("id").stringValue, StringComparer.Ordinal)) AppendProperty(rules.GetArrayElementAtIndex(i), text, new());
+            return text.Append('}').ToString();
         }
+        internal static string CanonicalProperty(SerializedProperty property) {
+            var text = new StringBuilder(); AppendProperty(property, text, new()); return text.ToString();
+        }
+        private static void AppendProperty(SerializedProperty property, StringBuilder text, List<long> ancestors) {
+            text.Append('|'); AppendString(text, property.name.StartsWith("data[", StringComparison.Ordinal) ? "item" : property.name);
+            text.Append(':').Append(property.propertyType).Append(':'); AppendString(text, property.type); text.Append('{');
+            if (property.isArray && property.propertyType is not SerializedPropertyType.String) {
+                text.Append("size=").Append(property.arraySize.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                for (var i = 0; i < property.arraySize; i++) AppendProperty(property.GetArrayElementAtIndex(i), text, ancestors);
+            } else switch (property.propertyType) {
+                case SerializedPropertyType.ObjectReference: AppendReference(property.objectReferenceValue, text); break;
+                case SerializedPropertyType.ExposedReference: AppendReference(property.exposedReferenceValue, text); break;
+                case SerializedPropertyType.String: AppendString(text, property.stringValue); break;
+                case SerializedPropertyType.Boolean: text.Append(property.boolValue ? "true" : "false"); break;
+                case SerializedPropertyType.Integer: text.Append(property.type is "ulong" ? property.ulongValue.ToString(System.Globalization.CultureInfo.InvariantCulture) : property.longValue.ToString(System.Globalization.CultureInfo.InvariantCulture)); break;
+                case SerializedPropertyType.LayerMask:
+                case SerializedPropertyType.RenderingLayerMask: text.Append(property.uintValue.ToString(System.Globalization.CultureInfo.InvariantCulture)); break;
+                case SerializedPropertyType.Enum: text.Append(property.intValue.ToString(System.Globalization.CultureInfo.InvariantCulture)); break;
+                case SerializedPropertyType.Character:
+                case SerializedPropertyType.ArraySize:
+                case SerializedPropertyType.FixedBufferSize: text.Append(property.intValue.ToString(System.Globalization.CultureInfo.InvariantCulture)); break;
+                case SerializedPropertyType.Float: AppendNumbers(text, property.doubleValue); break;
+                case SerializedPropertyType.Color: var color = property.colorValue; AppendNumbers(text, color.r, color.g, color.b, color.a); break;
+                case SerializedPropertyType.Vector2: var v2 = property.vector2Value; AppendNumbers(text, v2.x, v2.y); break;
+                case SerializedPropertyType.Vector3: var v3 = property.vector3Value; AppendNumbers(text, v3.x, v3.y, v3.z); break;
+                case SerializedPropertyType.Vector4: var v4 = property.vector4Value; AppendNumbers(text, v4.x, v4.y, v4.z, v4.w); break;
+                case SerializedPropertyType.Quaternion: var q = property.quaternionValue; AppendNumbers(text, q.x, q.y, q.z, q.w); break;
+                case SerializedPropertyType.Rect: var rect = property.rectValue; AppendNumbers(text, rect.x, rect.y, rect.width, rect.height); break;
+                case SerializedPropertyType.Bounds: var bounds = property.boundsValue; AppendNumbers(text, bounds.center.x, bounds.center.y, bounds.center.z, bounds.size.x, bounds.size.y, bounds.size.z); break;
+                case SerializedPropertyType.Vector2Int: var v2i = property.vector2IntValue; AppendNumbers(text, v2i.x, v2i.y); break;
+                case SerializedPropertyType.Vector3Int: var v3i = property.vector3IntValue; AppendNumbers(text, v3i.x, v3i.y, v3i.z); break;
+                case SerializedPropertyType.RectInt: var ri = property.rectIntValue; AppendNumbers(text, ri.x, ri.y, ri.width, ri.height); break;
+                case SerializedPropertyType.BoundsInt: var bi = property.boundsIntValue; AppendNumbers(text, bi.position.x, bi.position.y, bi.position.z, bi.size.x, bi.size.y, bi.size.z); break;
+                case SerializedPropertyType.AnimationCurve:
+                    var curve = property.animationCurveValue; AppendNumbers(text, (int)curve.preWrapMode, (int)curve.postWrapMode, curve.length);
+                    foreach (var key in curve.keys) AppendNumbers(text, key.time, key.value, key.inTangent, key.outTangent, key.inWeight, key.outWeight, (int)key.weightedMode);
+                    break;
+                case SerializedPropertyType.Gradient:
+                    var gradient = property.gradientValue; AppendNumbers(text, (int)gradient.mode, (int)gradient.colorSpace, gradient.colorKeys.Length);
+                    foreach (var key in gradient.colorKeys) AppendNumbers(text, key.time, key.color.r, key.color.g, key.color.b, key.color.a);
+                    AppendNumbers(text, gradient.alphaKeys.Length); foreach (var key in gradient.alphaKeys) AppendNumbers(text, key.time, key.alpha);
+                    break;
+                case SerializedPropertyType.Hash128: AppendString(text, property.hash128Value.ToString()); break;
+                // Entity IDs and nonpersistent object references belong to the current Editor session.
+                case SerializedPropertyType.EntityId: text.Append("excluded-session-state"); break;
+                case SerializedPropertyType.ManagedReference:
+                    AppendString(text, property.managedReferenceFullTypename);
+                    if (property.managedReferenceValue == null) { text.Append("null"); break; }
+                    var id = property.managedReferenceId; var ancestor = ancestors.IndexOf(id);
+                    if (ancestor >= 0) { text.Append("cycle:").Append(ancestor); break; }
+                    ancestors.Add(id); AppendChildren(property, text, ancestors); ancestors.RemoveAt(ancestors.Count - 1);
+                    break;
+                case SerializedPropertyType.Generic: AppendChildren(property, text, ancestors); break;
+                default: throw new NotSupportedException("Unsupported canonical property: " + property.propertyType + " at " + property.propertyPath);
+            }
+            text.Append('}');
+        }
+        private static void AppendChildren(SerializedProperty property, StringBuilder text, List<long> ancestors) {
+            var child = property.Copy();
+            if (child.Next(true)) while (child.depth > property.depth) { AppendProperty(child, text, ancestors); if (!child.Next(false)) break; }
+        }
+        private static void AppendReference(UnityEngine.Object value, StringBuilder text) {
+            if (value == null || !EditorUtility.IsPersistent(value)) { text.Append("null"); return; }
+            if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(value, out var guid, out long id) || string.IsNullOrEmpty(guid)) throw new InvalidOperationException("Persistent reference has no stable asset identifier.");
+            AppendString(text, guid); text.Append(':').Append(id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        private static void AppendString(StringBuilder text, string value) {
+            value ??= string.Empty;
+            var escaped = value.Replace("\\", "\\\\").Replace("|", "\\|").Replace(":", "\\:").Replace("{", "\\{").Replace("}", "\\}").Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t").Replace("\0", "\\0");
+            text.Append('s').Append(Encoding.UTF8.GetByteCount(escaped).ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(':').Append(escaped);
+        }
+        private static void AppendNumbers(StringBuilder text, params double[] values) { foreach (var value in values) text.Append('|').Append(value.ToString("R", System.Globalization.CultureInfo.InvariantCulture)); }
         internal static string OutputPath(NotificationProjectSettings settings) {
             if (settings.outputAssembly is "Assembly-CSharp") return "Assets/RiseOn/Notifications/Generated/Notifications.g.cs";
             var asmdef = CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName(settings.outputAssembly);

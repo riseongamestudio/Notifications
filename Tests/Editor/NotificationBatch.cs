@@ -29,6 +29,13 @@ namespace RiseOn.Notifications.Tests {
             var view = typeof(EditorWindow).Assembly.GetType("UnityEditor.GUIView");
             File.WriteAllLines("Library/notifications-capture-api.txt", view.GetMethods(flags).Where(x => x.Name.Contains("Grab") || x.Name.Contains("Repaint") || x.Name.Contains("Screen")).Select(x => x.ToString()));
         }
+        public static void WriteCanonicalHash() {
+            var settings = NotificationProjectSettings.Find();
+            if (settings == null) throw new InvalidOperationException("Notification project settings were not found.");
+            var output = Environment.GetEnvironmentVariable("NOTIFICATIONS_HASH_OUTPUT");
+            if (string.IsNullOrEmpty(output)) throw new InvalidOperationException("NOTIFICATIONS_HASH_OUTPUT is required.");
+            File.WriteAllText(output, NotificationCompiler.Hash(settings));
+        }
         public static void CompileTargets() {
             var lines = new System.Collections.Generic.List<string>();
             foreach (var target in new[] { BuildTarget.Android, BuildTarget.iOS }) {

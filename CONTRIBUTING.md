@@ -1,13 +1,7 @@
-# Đóng góp
+# Contributing
 
-Tác giả và reviewer đọc [luật RiseOn](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/CONTRIBUTING.md), [code](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/docs/standards/code.md), [Editor UI](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/docs/standards/editor-ui.md), [documentation](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/docs/standards/documentation.md) và [release](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/docs/standards/release.md).
+Read the RiseOn contribution rules and the linked code, documentation, Editor UI, and release standards before changing this package.
 
-Tác giả giữ .cs BOM + CRLF, không newline cuối; comment American English, fields lowerCamelCase, const PascalCase. Mọi asmdef gate ODIN_INSPECTOR trừ Requirements độc lập. Runtime không reflection; public chỉ dành cho gameplay API/content extension/Boot và immutable snapshots. Tests/batch entry và Roslyn entry public vì runner/tool gọi.
+Keep C# files BOM plus CRLF with no final newline. Keep comments and reader-facing documentation in American English. Runtime code must not use reflection for game integration. Preserve deterministic generated input, stable asset GUIDs, explicit failure results, and the package Bootstrapper ownership boundaries.
 
-Người bảo trì build DLL bằng tools/build-generator.ps1 với .NET SDK 8.0.408, commit lock/source/DLL cùng nhau. Formatter shared trong Editor/Authoring/NotificationCode.cs được csproj Roslyn link trực tiếp. Không sửa DLL bằng tay. Người kiểm chạy [Tests](Tests/README.md) trong bản chép batchmode, timeout hữu hạn; giữ XML/log ngoài package. Khi không Odin, chỉ các Requirements được phép báo needs Odin, không có compile cascade.
-
-Reviewer kiểm catch ở từng boundary: mutation/persistence trả Failed; condition lỗi giữ exception + rule; lifecycle capture lỗi chặn cleanup; handler lỗi giữ occurrence/stack rồi tiếp tục các handler khác, commit lỗi không giả thành công. Không thêm fallback state/content/permission, timeout-success, alias hoặc API schedule tức thì. `Opened` không có transaction chung với callback của game; docs phải giữ biên crash/replay rõ ràng.
-
-Người chuẩn bị phát hành phải thay các dependency file: tạm bằng exact registry versions có thật, kiểm closure --network, chạy lint worktree rồi ref HEAD và build/device checks. Reviewer không whitelist hay tắt lint để che dependency chưa phát hành. Không tăng version/tag cho tới khi đã nghiệm thu.
-
-Sorting order chung: 0–9999 UI game, 10000–19999 scene cover (mặc định Scene 15000), 20000–29999 Debug, 30000–32767 mô phỏng native/OS. Tester dùng permission stand-in UI Toolkit trong Editor; dev chỉnh Editor sorting order (mặc định 31600) ở Permission. Notifications không tạo EventSystem và không kiểm range của pack khác; Android/iOS giữ UI của OS.
+Run the isolated tests from Tests/README.md, the pinned package validator, and repo-meta --check before handing off a change. Do not push or tag from a development worktree.

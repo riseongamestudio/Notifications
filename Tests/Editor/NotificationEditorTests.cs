@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -8,6 +9,38 @@ using UnityEditor;
 using UnityEngine;
 namespace RiseOn.Notifications.Tests {
     public class NotificationEditorTests {
+        private static IEnumerable<TestCaseData> AuthoringPropertyTypes() {
+            var settings = NotificationProjectSettings.Find();
+            foreach (var item in Properties("project", new SerializedObject(settings))) yield return item;
+            foreach (var item in Properties("data", new SerializedObject(settings.data))) yield return item;
+            foreach (var definition in settings.data.definitions.Where(x => x != null)) {
+                var owner = "definition:" + definition.guid;
+                foreach (var item in Properties(owner, new SerializedObject(definition))) yield return item;
+            }
+            static IEnumerable<TestCaseData> Properties(string owner, SerializedObject serialized) {
+                var iterator = serialized.GetIterator();
+                if (iterator.Next(true)) do {
+                    if (iterator.name is not "m_Script" and not "hash") yield return new TestCaseData(owner, iterator.propertyPath, iterator.propertyType);
+                } while (iterator.Next(false));
+            }
+        }
+        private static SerializedProperty AuthoringProperty(string owner, string path) {
+            var settings = NotificationProjectSettings.Find();
+            SerializedObject serialized = owner switch {
+                "project" => new SerializedObject(settings),
+                "data" => new SerializedObject(settings.data),
+                _ when owner.StartsWith("definition:", StringComparison.Ordinal) => new SerializedObject(settings.data.definitions.Single(x => x != null && x.guid == owner.Substring("definition:".Length))),
+                _ => throw new ArgumentException("Unknown authoring property owner: " + owner)
+            };
+            return serialized.FindProperty(path);
+        }
+        [TestCaseSource(nameof(AuthoringPropertyTypes))]
+        public void CanonicalPropertyTableCoversAuthoringTypes(string owner, string path, SerializedPropertyType type) {
+            var property = AuthoringProperty(owner, path);
+            Assert.That(property, Is.Not.Null, owner + ":" + path);
+            Assert.DoesNotThrow(() => NotificationCompiler.CanonicalProperty(property), owner + ":" + path);
+            Assert.That(NotificationCompiler.CanonicalProperty(property), Does.Contain(":" + type + ":"), owner + ":" + path);
+        }
         [Test] public void MissingCatalogKeepsBootMetadataReadableWithoutInitializingAService() {
             const string held = "Assets/NotificationsHeldCatalog.asset";
             NotificationSdk.Reset();
@@ -131,6 +164,18 @@ namespace RiseOn.Notifications.Tests {
             try { Assert.That(NotificationCompiler.BuildInput(settings), Is.EqualTo(before)); }
             finally { settings.data.definitions.Reverse(); settings.data.rules.Reverse(); settings.data.definitions.Remove(item); settings.data.rules.Remove(one); settings.data.rules.Remove(two); UnityEngine.Object.DestroyImmediate(item); }
         }
+        [Test] public void CanonicalChangesForStringArrayElementAndReference() {
+            var settings = NotificationProjectSettings.Find();
+            var rule = new NotificationRule { type = settings.data.definitions[0], slotMinutes = new List<int> { 10, 20 } }; settings.data.rules.Add(rule);
+            try {
+                var before = NotificationCompiler.Hash(settings); var oldKey = settings.data.definitions[0].key; settings.data.definitions[0].key = oldKey + "Changed";
+                Assert.That(NotificationCompiler.Hash(settings), Is.Not.EqualTo(before), "Changing a string must change the hash."); settings.data.definitions[0].key = oldKey;
+                before = NotificationCompiler.Hash(settings); rule.slotMinutes[1] = 21;
+                Assert.That(NotificationCompiler.Hash(settings), Is.Not.EqualTo(before), "Changing an array element must change the hash."); rule.slotMinutes[1] = 20;
+                before = NotificationCompiler.Hash(settings); rule.type = null;
+                Assert.That(NotificationCompiler.Hash(settings), Is.Not.EqualTo(before), "Changing an object reference must change the hash.");
+            } finally { settings.data.rules.Remove(rule); }
+        }
         [Test] public void StaleAuthoringIsDetectedAndRevertRestoresAppliedSnapshot() {
             var settings = NotificationProjectSettings.Find(); var key = settings.data.definitions[0].key; settings.data.definitions[0].key = "ChangedKey";
             Assert.That(NotificationCompiler.IsApplied(settings), Is.False); Assert.That(NotificationCompiler.Renames(settings).Single().To, Is.EqualTo("ChangedKey"));
@@ -139,7 +184,7 @@ namespace RiseOn.Notifications.Tests {
         [Test] public void RenamePreviewUsesCompiledSymbolAndRejectsStaleCallers() {
             var settings = NotificationProjectSettings.Find(); var key = settings.data.definitions[0].key; var type = NotificationCompiler.OutputType(settings);
             var path = "Assets/NotificationsRenameProbe.cs"; var original = "using Alias = global::" + type.FullName + "; using static global::" + type.FullName + "; class NotificationsRenameProbe { object A = Alias." + key + "; object B = " + key + "; string C = nameof(Alias." + key + "); string Literal = \"" + key + "\"; }";
-            original += "\n/// <see cref=\"" + type.FullName + "." + key + "\"/>\nclass DocumentedProbe {}\nnamespace Other { class Notifications { public static object " + key + "; } }\nclass OtherProbe { object Value = Other.Notifications." + key + "; }";
+            original += "\r\n/// <see cref=\"" + type.FullName + "." + key + "\"/>\r\nclass DocumentedProbe {}\r\nnamespace Other { class Notifications { public static object " + key + "; } }\r\nclass OtherProbe { object Value = Other.Notifications." + key + "; }";
             File.WriteAllText(path, original); AssetDatabase.ImportAsset(path);
             var originals = new System.Collections.Generic.Dictionary<string, byte[]>();
             try {
@@ -220,7 +265,7 @@ namespace RiseOn.Notifications.Tests {
             Assert.That(rows.Any(x => x.Label.Contains(settings.data.definitions[0].key) && x.Value is "Disabled"), Is.True);
             Assert.That(rows.Single(x => x.Label is "Reserved plan count").Value, Is.EqualTo("1"));
             Assert.That(rows.Single(x => x.Label is "Requested / last observed pending").Value, Is.EqualTo("1 / 1"));
-            var text = string.Join("\n", rows.Select(x => x.Label + x.Value));
+            var text = string.Join("\r\n", rows.Select(x => x.Label + x.Value));
             foreach (var expected in new[] { "Observed title", "Observed body", "vi-VN", "UnknownDefinition", "unknown-open", missing, "Persist Dispatched", "persist failed", "Not observed / unsupported" }) Assert.That(text, Does.Contain(expected));
             Assert.That(snapshot.PendingOpens.Count, Is.EqualTo(1));
         }

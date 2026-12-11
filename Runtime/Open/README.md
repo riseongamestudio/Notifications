@@ -1,5 +1,3 @@
-# Sticky Opened
+# Sticky opened events
 
-Owner game chuẩn bị state trước += vì Pending có thể gọi đồng bộ ngay. Pack giữ FIFO qua restart khi chưa có listener; warm response tự giao, Snapshot không consume. Mỗi dispatch lấy snapshot handlers; reentrant add/remove chỉ ảnh hưởng lượt sau. Handler lỗi vẫn được tính đã nhận và giữ exception; Dispatched được persist sau callback. Crash giữa callback/commit có thể replay, nên side effect quan trọng cần idempotency theo occurrence. Retired definition giữ UnknownDefinition mà không route; payload lạ giữ diagnostic/native evidence.
-
-[Về README](../../README.md)
+Opened occurrences remain FIFO-pending across restart until a listener is ready. Dispatch snapshots handlers, records handler exceptions, and commits after callbacks. A crash before that commit may replay the occurrence, so consumers should be idempotent by occurrence ID.
