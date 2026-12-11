@@ -45,7 +45,7 @@ Then add the version shown in the manifest example:
 ```
 <!-- /riseon:self-install -->
 
-**Git URL:** in **Package Manager > Add package from git URL**, use `https://github.com/riseongamestudio/Notifications.git` with package folder `.`. **Local folder:** use `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications"`. Publishers follow [CONTRIBUTING](CONTRIBUTING.md) before publishing a registry version.
+**Git URL:** in **Package Manager > Add package from git URL**, use `https://github.com/riseongamestudio/Notifications.git` with package folder `.`. **Local folder:** use `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications"`. Publishers follow [CONTRIBUTING](https://github.com/riseongamestudio/Notifications/blob/v2.0.2/CONTRIBUTING.md) before publishing a registry version.
 
 ## Overview
 
@@ -104,7 +104,7 @@ Apply writes Assets/RiseOn/Notifications/Generated/Notifications.g.cs and a GUID
 | [Runtime](Runtime/README.md) | Game developers: lifetime, outcomes, ownership, OS limits |
 | [Editor](Editor/README.md) | Authors: apply, rename, setup, validation |
 | [Tests](Tests/README.md) | Testers: isolated batchmode fixtures and coverage |
-| [Generator~](Generator~/README.md) | Maintainers: DLL builds and NTF100 |
+| [Generator~](https://github.com/riseongamestudio/Notifications/blob/v2.0.2/Generator~/README.md) | Maintainers: DLL builds and NTF100 |
 
 ## Change log
 
