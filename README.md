@@ -21,10 +21,10 @@ Game developers use this package for local reminder schedules and persistent sta
 | Odin Inspector | Licensed Asset Store SDK | Authoring and RiseOn assembly gates |
 | com.unity.modules.uielements 1.0.0 | Unity module from package.json | Editor permission stand-in |
 | com.unity.mobile.notifications 2.5.0 | UPM from package.json | Native scheduling, permission, channels, icons, reboot |
-| com.riseon.bootstrapper 4.0.0 | RiseOn registry | NotificationSdk.Boot |
-| com.riseon.debug 3.0.1 | RiseOn registry | Non-Final commands and build contract |
-| com.riseon.propositions 2.1.1 | RiseOn registry | Runtime rule conditions |
-| com.riseon.utils 6.1.0 | RiseOn registry | Settings controls and CodeRename |
+| com.riseon.bootstrapper 4.0.2 | RiseOn registry | NotificationSdk.Boot |
+| com.riseon.debug 3.0.3 | RiseOn registry | Non-Final commands and build contract |
+| com.riseon.propositions 2.1.2 | RiseOn registry | Runtime rule conditions |
+| com.riseon.utils 6.1.3 | RiseOn registry | Settings controls and CodeRename |
 | com.riseon.serializables 3.0.1 | RiseOn registry | Proposition authoring |
 
 Install dependencies through package.json. Compilation does not replace device-delivery acceptance.

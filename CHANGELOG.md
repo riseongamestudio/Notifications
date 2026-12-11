@@ -11,6 +11,10 @@ Upgraders read these changes following Keep a Changelog.
 - Authoring hashes include escaped, length-prefixed string values, array sizes, and every array element.
 - Persistent object references hash GUID/local file ID as leaves without traversing session IDs. Other session state is excluded or normalized, keeping identical authoring stable across Editor processes.
 
+### Dependencies
+
+- Use served Bootstrapper 4.0.2, Debug 3.0.3, Propositions 2.1.2, Utils 6.1.3, and Serializables 3.0.1.
+
 ## [2.0.1] - 2026-12-09
 
 - Removed the proposal label from the released version-history heading.
