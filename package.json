@@ -2,7 +2,7 @@
   "name": "com.riseon.notifications",
   "version": "2.0.2",
   "displayName": "RiseOn Notifications",
-  "description": "Unity notification packages for local reminders and cloud messaging.",
+  "description": "Persistent local notification reminders for Unity",
   "unity": "6000.3",
   "documentationUrl": "https://github.com/riseongamestudio/Notifications/blob/v2.0.2/README.md",
   "author": {
@@ -22,10 +22,7 @@
     "url": "https://github.com/riseongamestudio/Notifications.git"
   },
   "keywords": [
-    "cloud",
-    "firebase",
     "local",
-    "notifications",
-    "push"
+    "notifications"
   ]
 }
