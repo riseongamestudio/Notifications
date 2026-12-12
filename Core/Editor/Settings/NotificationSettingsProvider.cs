@@ -121,7 +121,7 @@ namespace RiseOn.Notifications.Editor {
                     if (GUILayout.Button("Open Notifications Boot step")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper");
                 }
             }
-            using (var section = Section.Foldout("RiseOn.Notifications.Inspection", "Preview and Play inspection", "Preview resolves times only. Conditions are evaluated once per rule on background plan construction, never by this page.", onFold: (_, _) => { })) {
+            using (var section = Section.Foldout("RiseOn.Notifications.Inspection", "Preview and Play inspection", "Preview resolves times only. Conditions run once per rule; target conditions run per resolved candidate on background plan construction, never by this page.", onFold: (_, _) => { })) {
                 if (section.Open) DrawInspection(settings);
             }
             static void DrawDefinition(NotificationProjectSettings settings, int index) {
@@ -175,6 +175,7 @@ namespace RiseOn.Notifications.Editor {
                 yield return ("Resolved content", Content(entry.Content, "No retained resolved content."));
             }
             foreach (var entry in snapshot.Conditions) yield return ("Condition " + entry.Rule, entry.Result + " " + entry.Error);
+            foreach (var entry in snapshot.TargetConditions) yield return ("Target condition " + entry.Target.Rule + " at " + entry.Target.At.ToString("O"), entry.Result + " / " + entry.Target.TimeZone.Id + " / local " + entry.Target.LocalTime.ToString("O") + " " + entry.Error);
             foreach (var entry in snapshot.PendingOpens) yield return ("Pending open " + TypeName(settings, entry.Type), entry.Occurrence + " / " + entry.Status + " / " + entry.Source + " @ " + entry.ObservedAt.ToString("O"));
             foreach (var result in snapshot.Results) yield return ("Operation / persist / dispatch", result.ToString());
             static string Capability(bool? value) { return value.HasValue ? value.Value.ToString() : "Not observed / unsupported"; }

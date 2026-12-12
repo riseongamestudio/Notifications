@@ -29,6 +29,7 @@ namespace RiseOn.Notifications {
         [SerializeField, Indent, ShowIf("@kind == NotificationRuleKind.DailySlots"), MinValue(1)] internal int count = 1;
         [SerializeField, Indent, ShowIf("@kind == NotificationRuleKind.DailySlots"), MinValue(0), LabelText("Min lead (h)")] internal double minimumLeadHours;
         [SerializeReference, LabelText("Condition"), Tooltip("Optional. Empty means unconditional. Evaluated once per rule when the app goes to the background, never by this settings page.")] internal IProposition condition;
+        [SerializeReference, LabelText("Target condition"), Tooltip("Optional pure synchronous predicate. Evaluated per resolved target before content, never by this settings page. False excludes only that candidate, without backfill.")] internal INotificationTargetCondition targetCondition;
         internal IEnumerable<DateTimeOffset> Resolve(DateTimeOffset anchor, TimeZoneInfo zone) {
             if (kind is NotificationRuleKind.Duration) { foreach (var hour in hours) yield return anchor.AddHours(hour); yield break; }
             var local = TimeZoneInfo.ConvertTime(anchor, zone).DateTime;

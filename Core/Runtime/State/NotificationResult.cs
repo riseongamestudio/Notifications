@@ -61,7 +61,7 @@ namespace RiseOn.Notifications {
         public NotificationContent Content { get; }
     }
     public sealed class NotificationSnapshot {
-        internal NotificationSnapshot(bool ready, NotificationSource source, NotificationPermissionResult permission, IReadOnlyList<NotificationReminderSnapshot> reminders, IReadOnlyList<NotificationOccurrenceSnapshot> owned, IReadOnlyList<NotificationOpenContext> pending, IReadOnlyList<NotificationRuleObservation> conditions, IReadOnlyList<NotificationResult> results, int listeners, IReadOnlyDictionary<NotificationType, bool> preferences) { Ready = ready; Source = source; Permission = permission; Reminders = reminders; Owned = owned; PendingOpens = pending; Conditions = conditions; Results = results; Listeners = listeners; Preferences = preferences; }
+        internal NotificationSnapshot(bool ready, NotificationSource source, NotificationPermissionResult permission, IReadOnlyList<NotificationReminderSnapshot> reminders, IReadOnlyList<NotificationOccurrenceSnapshot> owned, IReadOnlyList<NotificationOpenContext> pending, IReadOnlyList<NotificationRuleObservation> conditions, IReadOnlyList<NotificationResult> results, int listeners, IReadOnlyDictionary<NotificationType, bool> preferences, IReadOnlyList<NotificationTargetObservation> targetConditions = null) { TargetConditions = targetConditions ?? Array.Empty<NotificationTargetObservation>(); Ready = ready; Source = source; Permission = permission; Reminders = reminders; Owned = owned; PendingOpens = pending; Conditions = conditions; Results = results; Listeners = listeners; Preferences = preferences; }
         public bool Ready { get; }
         public NotificationSource Source { get; }
         public NotificationPermissionResult Permission { get; }
@@ -69,6 +69,7 @@ namespace RiseOn.Notifications {
         public IReadOnlyList<NotificationOccurrenceSnapshot> Owned { get; }
         public IReadOnlyList<NotificationOpenContext> PendingOpens { get; }
         public IReadOnlyList<NotificationRuleObservation> Conditions { get; }
+        public IReadOnlyList<NotificationTargetObservation> TargetConditions { get; }
         public IReadOnlyList<NotificationResult> Results { get; }
         public IReadOnlyDictionary<NotificationType, bool> Preferences { get; }
         public int Listeners { get; }

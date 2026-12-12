@@ -119,6 +119,68 @@ namespace RiseOn.Notifications.Tests {
         [Test] public async Task ContentOverrideSurvivesLedgerSerialization() { session.SetReminder(type.Type, NotificationWhen.At(now.AddHours(1)), new NotificationContent("Override title", "Override body", "vi"), null); session = NewSession(); await session.Initialize(); session.Complete(); Assert.That(session.Snapshot.Reminders.Single().Content.Body, Is.EqualTo("Override body")); Background(); Assert.That(session.Snapshot.Owned.Last().Content.Body, Is.EqualTo("Override body")); }
         [Test] public void ConditionCanNotReenterMutationHalfPlan() { var leaf = new Reentrant { callback = () => session.SetEnabled(type.Type, false) }; Rule(leaf, 2); LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("cannot reenter")); Background(); Assert.That(session.Snapshot.Conditions.Single().Result, Is.EqualTo(NotificationCondition.ConditionFailed)); Assert.That(session.GetEnabled(type.Type), Is.True); }
         [Test] public async Task InitialBackgroundWaitsForForegroundBeforeAutoPermission() { settings.autoRequestPermissionOnAppOpen = true; session = NewSession(); await session.Initialize(); session.SetInitialBackground(true); session.Complete(); Assert.That(backend.requests, Is.Zero); session.Pause(false); Assert.That(backend.requests, Is.EqualTo(1)); }
+        [TestCase(14, 0, true, true, 0)]
+        [TestCase(20, 0, true, true, 1)]
+        [TestCase(15, 0, true, true, 1)]
+        [TestCase(14, 0, false, true, 1)]
+        [TestCase(14, 0, false, false, 0)]
+        [TestCase(20, 0, false, false, 0)]
+        [TestCase(20, -10, true, true, 1)]
+        public void DailyTargetUsesResolvedDateInsteadOfTodaysCompletion(int localHour, int offsetHours, bool completedToday, bool ready, int expected) {
+            currentZone = TimeZoneInfo.CreateCustomTimeZone("Target zone " + offsetHours, TimeSpan.FromHours(offsetHours), "Target zone", "Target zone");
+            var capturedZone = currentZone;
+            now = new DateTimeOffset(2026, 12, 12, localHour, 0, 0, capturedZone.BaseUtcOffset);
+            var today = now.Date; var legacy = new Leaf { value = true };
+            var target = new TargetLeaf { evaluate = context => ready && (!completedToday || context.LocalTime.Date != today) };
+            var rule = new NotificationRule { type = type, kind = NotificationRuleKind.DailySlots, slotMinutes = new() { 900 }, count = 1, condition = legacy, targetCondition = target };
+            settings.rules.Add(rule);
+            // Reproduce the existing game contract: a parameterless "not done today" leaf suppresses tomorrow too.
+            rule.targetCondition = null; legacy.value = ready && !completedToday;
+            Background(); Assert.That(backend.pending.Count, Is.EqualTo(ready && !completedToday ? 1 : 0));
+            session.Pause(false); legacy.calls = 0; legacy.value = true; rule.targetCondition = target;
+            var beforeReads = zoneReads;
+            Background();
+            var at = new DateTimeOffset(2026, 12, localHour < 15 ? 12 : 13, 15, 0, 0, capturedZone.BaseUtcOffset);
+            Assert.That(legacy.calls, Is.EqualTo(1)); Assert.That(target.seen.Count, Is.EqualTo(1));
+            Assert.That(zoneReads - beforeReads, Is.EqualTo(1));
+            var context = target.seen.Single(); Assert.That(context.Rule, Is.EqualTo(rule.id)); Assert.That(context.Type, Is.EqualTo(type.Type));
+            Assert.That(context.TimeZone, Is.SameAs(capturedZone)); Assert.That(context.At, Is.EqualTo(at)); Assert.That(context.LocalTime, Is.EqualTo(TimeZoneInfo.ConvertTime(at, capturedZone)));
+            if (offsetHours == -10) Assert.That(context.At.UtcDateTime.Date, Is.Not.EqualTo(context.LocalTime.Date));
+            Assert.That(backend.pending.Count, Is.EqualTo(expected));
+            Assert.That(session.Snapshot.Conditions.Single().Result, Is.EqualTo(NotificationCondition.ConditionTrue));
+            var observation = session.Snapshot.TargetConditions.Single(); Assert.That(observation.Target, Is.SameAs(context));
+            Assert.That(observation.Result, Is.EqualTo(expected == 1 ? NotificationCondition.ConditionTrue : NotificationCondition.ConditionFalse));
+            if (expected == 1) Assert.That(session.Snapshot.Owned.Single(x => x.Pending).At, Is.EqualTo(context.At));
+        }
+        [TestCase(false)] [TestCase(true)]
+        public void TargetFailuresAndFalseExcludeOnlyTheirCandidateWithoutBackfill(bool reenter) {
+            var legacy = new Leaf { value = true };
+            var target = new TargetLeaf { evaluate = context => {
+                var hour = (context.At - now).TotalHours;
+                if (hour == 1) { if (reenter) session.SetEnabled(type.Type, false); throw new InvalidOperationException("target state not ready"); }
+                return hour != 2;
+            } };
+            var rule = Rule(legacy, 1, 2, 3); rule.targetCondition = target;
+            var otherTarget = new TargetLeaf { evaluate = _ => true }; var otherRule = Rule(null, 4); otherRule.targetCondition = otherTarget;
+            var blocked = new TargetLeaf { evaluate = _ => throw new InvalidOperationException("must not evaluate") }; Rule(new Leaf { value = false }, 5).targetCondition = blocked;
+            session.SetReminder(type.Type, NotificationWhen.At(now.AddHours(6)), null, null);
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(reenter ? "cannot reenter" : "target state not ready"));
+            Background();
+            Assert.That(legacy.calls, Is.EqualTo(1)); Assert.That(target.seen.Count, Is.EqualTo(3)); Assert.That(otherTarget.seen.Count, Is.EqualTo(1)); Assert.That(blocked.seen, Is.Empty);
+            Assert.That(target.seen.Distinct().Count(), Is.EqualTo(3));
+            Assert.That(session.Snapshot.TargetConditions.Select(x => x.Result), Is.EqualTo(new[] { NotificationCondition.ConditionFailed, NotificationCondition.ConditionFalse, NotificationCondition.ConditionTrue, NotificationCondition.ConditionTrue }));
+            Assert.That(session.Snapshot.Owned.Where(x => x.Pending).Select(x => x.At), Is.EquivalentTo(new[] { now.AddHours(3), now.AddHours(4), now.AddHours(6) }));
+            var diagnostic = session.Snapshot.Results.Single(x => x.Operation == "Target condition"); Assert.That(diagnostic.Source, Does.Contain(rule.id).And.Contain(target.seen[0].At.ToString("O")));
+            Assert.That(session.Snapshot.Reminders.Count, Is.EqualTo(1)); Assert.That(session.GetEnabled(type.Type), Is.True);
+            var frozen = session.Snapshot.TargetConditions; session.Pause(false);
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(reenter ? "cannot reenter" : "target state not ready")); Background();
+            Assert.That(frozen.Count, Is.EqualTo(4), "Snapshots do not share the next plan observation list.");
+        }
+        private sealed class TargetLeaf : INotificationTargetCondition {
+            internal Func<NotificationTargetContext, bool> evaluate;
+            internal readonly List<NotificationTargetContext> seen = new();
+            public bool Evaluate(NotificationTargetContext target) { seen.Add(target); return evaluate(target); }
+        }
         [Serializable] private sealed class Reentrant : Proposition { internal Action callback; public override bool Evaluate() { callback(); return true; } }
         [Serializable] private sealed class Leaf : Proposition { internal bool value; internal int calls; internal Exception error; public override bool Evaluate() { calls++; if (error != null) throw error; return value; } }
         private sealed class Store : INotificationStore { internal NotificationLedger value = new(); internal bool fail; internal Exception loadError; public NotificationLedger Load() { if (loadError != null) throw loadError; return value.Copy(); } public void Save(NotificationLedger next) { if (fail) throw new IOException("disk unavailable"); value = next.Copy(); } }

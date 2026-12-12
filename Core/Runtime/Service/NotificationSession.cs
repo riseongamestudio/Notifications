@@ -18,6 +18,7 @@ namespace RiseOn.Notifications {
         private readonly HashSet<string> dispatchedInMemory = new();
         private readonly List<NotificationRuleObservation> conditions = new();
         private readonly List<NotificationResult> results = new();
+        private readonly List<NotificationTargetObservation> targetConditions = new();
         private Task<NotificationPermissionResult> request;
         private Task foregroundQuery;
         private NotificationPermissionResult permission = new(NotificationPermission.Unknown, "Not observed");
@@ -47,7 +48,7 @@ namespace RiseOn.Notifications {
                     Array.AsReadOnly(ledger?.owned.Select(x => new NotificationOccurrenceSnapshot(x)).ToArray() ?? Array.Empty<NotificationOccurrenceSnapshot>()),
                     Array.AsReadOnly(ledger?.opens.Select(x => new NotificationOpenContext(x.type, x.id, x.native, x.source, x.observed, settings.definitions.Any(definition => definition.guid == x.type) ? NotificationOpenStatus.Valid : NotificationOpenStatus.UnknownDefinition)).ToArray() ?? Array.Empty<NotificationOpenContext>()),
                     Array.AsReadOnly(conditions.ToArray()), Array.AsReadOnly(results.ToArray()), handlers?.GetInvocationList().Length ?? 0,
-                    new System.Collections.ObjectModel.ReadOnlyDictionary<NotificationType, bool>(settings.definitions.ToDictionary(x => x.Type, x => Enabled(x.guid))));
+                    new System.Collections.ObjectModel.ReadOnlyDictionary<NotificationType, bool>(settings.definitions.ToDictionary(x => x.Type, x => Enabled(x.guid))), Array.AsReadOnly(targetConditions.ToArray()));
             }
         }
         internal void CheckThread() { if (Thread.CurrentThread.ManagedThreadId != thread) throw new InvalidOperationException("Notifications API must run on the Unity thread."); }
@@ -144,7 +145,7 @@ namespace RiseOn.Notifications {
         }
         private void Build() {
             if (sessionDuration < settings.minimumSessionDuration) { Add(NotificationOutcome.Unchanged, "Minimum session duration"); return; }
-            Prune(); conditions.Clear();
+            Prune(); conditions.Clear(); targetConditions.Clear();
             var plan = new List<Occurrence>();
             var planZone = zone();
             foreach (var rule in settings.rules) {
@@ -155,8 +156,17 @@ namespace RiseOn.Notifications {
                 DateTimeOffset[] targets;
                 try { targets = rule.Resolve(DateTimeOffset.FromUnixTimeMilliseconds(ledger.anchor), planZone).ToArray(); }
                 catch (Exception error) { Add(NotificationOutcome.InvalidPlan, "Resolve rule time", error, rule.id); return; }
-                try { foreach (var at in targets) AddCandidate(this, plan, rule.type, at, "Rule " + rule.id, null); }
-                catch (Exception error) { Add(NotificationOutcome.InvalidContent, "Resolve rule content", error, rule.id); return; }
+                foreach (var resolved in targets) {
+                    // The native plan and durable ledger store millisecond precision; expose that exact instant.
+                    var at = DateTimeOffset.FromUnixTimeMilliseconds(resolved.ToUnixTimeMilliseconds());
+                    var target = new NotificationTargetContext(rule.id, rule.type == null ? default : rule.type.Type, at, planZone);
+                    bool allowed;
+                    try { allowed = rule.targetCondition?.Evaluate(target) ?? true; targetConditions.Add(new(target, rule.targetCondition == null ? NotificationCondition.Unconditional : allowed ? NotificationCondition.ConditionTrue : NotificationCondition.ConditionFalse)); }
+                    catch (Exception error) { targetConditions.Add(new(target, NotificationCondition.ConditionFailed, error)); Add(NotificationOutcome.Failed, "Target condition", error, rule.id + " at " + at.ToString("O", System.Globalization.CultureInfo.InvariantCulture)); continue; }
+                    if (!allowed) continue;
+                    try { AddCandidate(this, plan, rule.type, at, "Rule " + rule.id, null); }
+                    catch (Exception error) { Add(NotificationOutcome.InvalidContent, "Resolve rule content", error, rule.id); return; }
+                }
             }
             foreach (var entry in ledger.desired) {
                 var definition = settings.definitions.FirstOrDefault(x => x.guid == entry.type);

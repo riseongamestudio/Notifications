@@ -4,6 +4,14 @@ Upgraders read these changes following Keep a Changelog.
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-12
+
+### Added
+
+- Optional game-owned target conditions receive the actual resolved instant, captured scheduling timezone, corresponding local time, rule GUID, and notification type.
+- Per-target observations distinguish candidate decisions from the existing once-per-rule Proposition decision. False or failed target conditions exclude only that finite candidate; desired reminders and unrelated rules continue.
+- Authoring persists target conditions through Apply and Revert without evaluating game state; missing managed-reference types remain validation errors.
+
 ## [3.0.0] - 2026-12-12
 
 - The package moves to Core/ and exposes shared permission, Android channel, and iOS push-response APIs. Update Git package paths to /Core and install Cloud separately. This public API change requires Core 3.0.0.

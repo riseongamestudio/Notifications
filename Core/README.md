@@ -41,22 +41,38 @@ Then add the version shown in the manifest example:
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications":"3.0.0"}}
+{"dependencies":{"com.riseon.notifications":"3.1.0"}}
 ```
 <!-- /riseon:self-install -->
 
-**Git URL:** in **Package Manager > Add package from git URL**, use `https://github.com/riseongamestudio/Notifications.git?path=/Core` with package folder `Core`. **Local folder:** use `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications/Core"`. Publishers follow [CONTRIBUTING](https://github.com/riseongamestudio/Notifications/blob/com.riseon.notifications/3.0.0/CONTRIBUTING.md) before publishing a registry version.
+**Git URL:** in **Package Manager > Add package from git URL**, use `https://github.com/riseongamestudio/Notifications.git?path=/Core` with package folder `Core`. **Local folder:** use `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications/Core"`. Publishers follow [CONTRIBUTING](https://github.com/riseongamestudio/Notifications/blob/com.riseon.notifications/3.1.0/CONTRIBUTING.md) before publishing a registry version.
 
 ## Overview
 
 Define types/content at Project Settings > RiseOn > Notifications, add rules if needed, then Apply definitions and code. Each definition has its own .meta GUID; changing a key or moving its asset preserves preferences and saved reminders. Apply writes the runtime catalog, generated input, and Notifications.g.cs into the chosen game assembly. Materialized C# lets Utils CodeRename resolve same-assembly callers, using the formatter shared with the Roslyn DLL. Opening the page, import, Play, and build validate only and never apply automatically.
 
-Rules support duration offsets, calendar day +N with slots, or N daily slots with lead time. A null root Proposition condition is unconditional; game leaves must read loaded state and be pure/synchronous. Each rule is evaluated once per background plan. A false rule never cancels a desired reminder of the same type; call RemoveReminder when state no longer needs it. The pack provides no manager, quiet hours, infinite repeat, badge counter, or automatic routing/Analytics.
+Rules support duration offsets, calendar day +N with slots, or N daily slots with lead time. A null root Proposition condition is unconditional; game leaves must read loaded state and be pure/synchronous. The existing Condition is evaluated once per rule per background plan, before resolving its finite candidates.
+
+An optional **Target condition** implements `INotificationTargetCondition.Evaluate(NotificationTargetContext target)`. Assign a serializable game implementation in the rule's Target condition picker. It runs once per actual resolved candidate, after the existing Condition passes and timing resolves, before content or native submission. It must be pure and synchronous: read loaded game state, do not mutate Notifications or start asynchronous work. A null target condition is unconditional; false or an exception excludes only that candidate, with no replacement/backfill beyond the rule's configured finite count. An exception records the rule and candidate instant and leaves unrelated rules and desired reminders eligible.
+
+The immutable context exposes `Rule` (stable rule GUID), `Type`, `At` (the exact candidate instant at the ledger/native plan's millisecond precision), `TimeZone` (the one timezone captured for this plan), and `LocalTime` (`At` converted using that same timezone). Use `target.LocalTime.Date` to read completion for the **target day**. Do not infer the day from `DateTime.Now` or resolve the schedule again. For a daily 15:00 slot, backgrounding after 15:00 resolves tomorrow; completing today's daily level must not suppress tomorrow's reminder. At exactly 15:00 the resolver also selects the next day's slot. A timezone conversion can place the target's local date on a different day from its UTC date.
+
+```csharp
+[Serializable]
+public sealed class DailyLevelTargetCondition : INotificationTargetCondition {
+    public bool Evaluate(NotificationTargetContext target) {
+        return DailyLevel.IsReady && DailyLevel.IsUnlocked
+            && !DailyLevel.IsCompletedOn(target.LocalTime.Date);
+    }
+}
+```
+
+`DailyLevel` above is the game's own loaded-state API. Keep all-day readiness/unlock checks game-owned. The settings page, validation, Apply, Revert, and catalog generation never call the predicate. `Snapshot.Conditions` retains whole-rule observations; `Snapshot.TargetConditions` reports each `Target` context, `Result`, and `Error`. Debug status and Play inspection show both decisions with candidate instant and scheduling timezone. A false rule never cancels a desired reminder of the same type; call RemoveReminder when state no longer needs it. The pack provides no manager, quiet hours, infinite repeat, badge counter, or automatic routing/Analytics.
 
 ## Quick start
 
 1. Click Create settings, add a type such as EnergyFull, enter title/body, and choose the game namespace/assembly before Apply definitions and code. An empty list does not create a campaign.
-2. Add rules/Condition according to game policy. Each type's variants are independent; custom content derives from NotificationContentSource.Resolve().
+2. Add rules/Condition/Target condition according to game policy. Each type's variants are independent; custom content derives from NotificationContentSource.Resolve().
 3. Bind a typed Android small-icon asset (alpha silhouette); the large icon is optional. Click Apply local notification setup to disable Unity iOS launch authorization, enable Android rescheduling, and use inexact scheduling. This never changes push capability/remote registration.
 4. Apply, wait for compilation, and configure RiseOn > Bootstrapper so game state is loaded before rules run at backgrounding. NotificationSdk.Boot is the only initialization path.
 5. Connect SDK mutations where state/deadline/eligibility actually changes:
@@ -104,7 +120,7 @@ Apply writes Assets/RiseOn/Notifications/Generated/Notifications.g.cs and a GUID
 | [Runtime](Runtime/README.md) | Game developers: lifetime, outcomes, ownership, OS limits |
 | [Editor](Editor/README.md) | Authors: apply, rename, setup, validation |
 | [Tests](Tests/README.md) | Testers: isolated batchmode fixtures and coverage |
-| [Generator~](https://github.com/riseongamestudio/Notifications/blob/com.riseon.notifications/3.0.0/Core/Generator~/README.md) | Maintainers: DLL builds and NTF100 |
+| [Generator~](https://github.com/riseongamestudio/Notifications/blob/com.riseon.notifications/3.1.0/Core/Generator~/README.md) | Maintainers: DLL builds and NTF100 |
 
 ## Change log
 

@@ -304,6 +304,41 @@ namespace RiseOn.Notifications.Tests {
             var store = new NotificationStore(path); store.Save(new()); var value = store.Load(); value.anchor = 1234; store.Save(value); Assert.That(store.Load().anchor, Is.EqualTo(1234));
             File.WriteAllText(path, "broken"); Assert.Throws<ArgumentException>(() => store.Load());
         }
+        [Serializable] private sealed class TargetAuthoringProbe : INotificationTargetCondition {
+            [SerializeField] internal int marker = 7;
+            internal static int calls;
+            public bool Evaluate(NotificationTargetContext target) { calls++; throw new InvalidOperationException("Authoring must not evaluate target conditions."); }
+        }
+        [Test] public void TargetConditionPersistsThroughApplyRevertAndRejectsMissingTypeWithoutEvaluation() {
+            var settings = NotificationProjectSettings.Find(); var previous = settings.data; var rules = previous.rules.ToArray();
+            const string missingPath = "Assets/NotificationsMissingTargetProbe.asset";
+            TargetAuthoringProbe.calls = 0;
+            var rule = new NotificationRule { type = previous.definitions[0], hours = new() { 24 }, targetCondition = new TargetAuthoringProbe() };
+            previous.rules.Add(rule);
+            try {
+                Assert.That(NotificationValidator.Issues(settings, false), Is.Empty);
+                NotificationCompiler.Apply(settings);
+                var input = File.ReadAllText(NotificationCompiler.Input);
+                var catalog = AssetDatabase.LoadAssetAtPath<NotificationSettings>(NotificationCompiler.Catalog);
+                Assert.That(((TargetAuthoringProbe)catalog.rules.Single(x => x.id == rule.id).targetCondition).marker, Is.EqualTo(7));
+                ((TargetAuthoringProbe)rule.targetCondition).marker = 9;
+                Assert.That(NotificationCompiler.BuildInput(settings), Is.Not.EqualTo(input));
+                NotificationCompiler.Revert(settings);
+                Assert.That(((TargetAuthoringProbe)settings.data.rules.Single(x => x.id == rule.id).targetCondition).marker, Is.EqualTo(7));
+                Assert.That(NotificationCompiler.IsApplied(settings), Is.True);
+                var copy = UnityEngine.Object.Instantiate(settings.data); AssetDatabase.CreateAsset(copy, missingPath); AssetDatabase.SaveAssets();
+                var yaml = File.ReadAllText(missingPath); Assert.That(yaml, Does.Contain("TargetAuthoringProbe"));
+                File.WriteAllText(missingPath, yaml.Replace("TargetAuthoringProbe", "MissingTargetProbe"));
+                AssetDatabase.ImportAsset(missingPath, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+                settings.data = AssetDatabase.LoadAssetAtPath<NotificationSettings>(missingPath);
+                Assert.That(SerializationUtility.HasManagedReferencesWithMissingTypes(settings.data), Is.True);
+                Assert.That(NotificationValidator.Issues(settings, false).Any(x => x.Contains("missing managed-reference condition type")), Is.True);
+                Assert.Throws<InvalidOperationException>(() => NotificationCompiler.Apply(settings));
+                Assert.That(TargetAuthoringProbe.calls, Is.Zero);
+            } finally {
+                settings.data = previous; previous.rules.Clear(); previous.rules.AddRange(rules); NotificationCompiler.Apply(settings); AssetDatabase.DeleteAsset(missingPath);
+            }
+        }
         [Test] public void ValidatorAllowsNullRootAndRejectsMissingStandardNodeChildren() {
             var settings = NotificationProjectSettings.Find(); var rule = new NotificationRule { type = settings.data.definitions[0], hours = new() { 24 } }; settings.data.rules.Add(rule);
             try { Assert.That(NotificationValidator.Issues(settings, false), Is.Empty); rule.condition = new RiseOn.Propositions.PropositionNot(); Assert.That(NotificationValidator.Issues(settings, false).Any(x => x.Contains("missing operand")), Is.True); }

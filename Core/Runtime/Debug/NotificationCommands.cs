@@ -16,6 +16,7 @@ namespace RiseOn.Notifications {
             foreach (var entry in snapshot.Reminders) lines.Add("Desired " + entry.Type + " at " + entry.At.ToString("O") + "; expires " + entry.ExpiresAt + "; " + entry.Original);
             foreach (var entry in snapshot.Owned) if (entry.Pending) lines.Add("Owned " + entry.NativeIdentifier + ": " + entry.Source + " at " + entry.At.ToString("O") + "; requested=" + entry.Requested);
             foreach (var rule in snapshot.Conditions) lines.Add("Rule " + rule.Rule + ": " + rule.Result + (rule.Error == null ? "" : " " + rule.Error));
+            foreach (var entry in snapshot.TargetConditions) lines.Add("Target " + entry.Target.Rule + " at " + entry.Target.At.ToString("O") + " (" + entry.Target.TimeZone.Id + ", local " + entry.Target.LocalTime.ToString("O") + "): " + entry.Result + (entry.Error == null ? "" : " " + entry.Error));
             foreach (var entry in snapshot.PendingOpens) lines.Add("Pending open " + entry.Occurrence + ": " + entry.Status);
             foreach (var result in snapshot.Results) lines.Add(result.ToString());
             return DebugResult.Success(string.Join("\n", lines));
