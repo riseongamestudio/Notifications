@@ -1,0 +1,20 @@
+{
+  "name": "RiseOn.Notifications.Cloud.Editor",
+  "rootNamespace": "RiseOn.Notifications.Cloud.Editor",
+  "references": [
+    "RiseOn.Notifications.Cloud",
+    "RiseOn.Notifications",
+    "RiseOn.Notifications.Editor",
+    "RiseOn.Utils.Editor",
+    "RiseOn.Firebase.Editor",
+    "Unity.Notifications",
+    "Unity.Notifications.iOS",
+    "Unity.Notifications.Android"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ]
+}

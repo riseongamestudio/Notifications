@@ -1,0 +1,9 @@
+{
+  "name": "RiseOn.Notifications.Cloud.Requirements",
+  "rootNamespace": "RiseOn.Notifications.Cloud.Requirements",
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false,
+  "noEngineReferences": true
+}

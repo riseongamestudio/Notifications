@@ -4,8 +4,13 @@
   "packages": [
     {
       "name": "com.riseon.notifications",
-      "path": ".",
+      "path": "Core",
       "namespace": "RiseOn.Notifications"
+    },
+    {
+      "name": "com.riseon.notifications.cloud",
+      "path": "Cloud",
+      "namespace": "RiseOn.Notifications.Cloud"
     }
   ],
   "description": "Unity local notifications for persistent reminders and permission-aware scheduling."

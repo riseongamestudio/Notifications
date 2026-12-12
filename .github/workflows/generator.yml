@@ -14,5 +14,5 @@ jobs:
         run: ./tools/build-generator.ps1 -Check
       - shell: pwsh
         run: |
-          dotnet restore Generator~/Tests/GeneratorChecks.csproj --locked-mode
-          dotnet run --project Generator~/Tests/GeneratorChecks.csproj --configuration Release --no-restore
+          dotnet restore Core/Generator~/Tests/GeneratorChecks.csproj --locked-mode
+          dotnet run --project Core/Generator~/Tests/GeneratorChecks.csproj --configuration Release --no-restore
